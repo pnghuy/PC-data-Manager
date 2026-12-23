@@ -38,6 +38,8 @@
     sort: 'newest',
     category: 'all',
     brand: 'all',
+    cpu: 'all',
+    gpu: 'all',
     view: savedView,
     rankMetric: '',
     shown: LAB.CONFIG.pageSize || 24,
@@ -84,6 +86,8 @@
     if (state.sort && state.sort !== 'newest') p.set('sort', state.sort);
     if (state.category && state.category !== 'all') p.set('cat', state.category);
     if (state.brand && state.brand !== 'all') p.set('b', state.brand);
+    if (state.cpu && state.cpu !== 'all') p.set('cpu', state.cpu);
+    if (state.gpu && state.gpu !== 'all') p.set('gpu', state.gpu);
     if (state.view && state.view !== 'rank') p.set('v', state.view);
     if (state.view === 'rank' && state.rankMetric) p.set('rm', state.rankMetric);
     const s = p.toString();
@@ -108,12 +112,68 @@
     state.sort = params.get('sort') || 'newest';
     state.category = params.get('cat') || 'all';
     state.brand = params.get('b') || 'all';
+    state.cpu = params.get('cpu') || 'all';
+    state.gpu = params.get('gpu') || 'all';
     const vParam = params.get('v');
     if (vParam === 'grid' || vParam === 'table' || vParam === 'rank') state.view = vParam;
     if (params.get('rm')) state.rankMetric = params.get('rm');
     state.shown = LAB.CONFIG.pageSize || 24;
     renderHome();
     renderTray();
+  }
+
+  /* ---------- Phân loại nhanh CPU / GPU / Danh mục ---------- */
+
+  const CPU_GROUPS = [
+    { id: 'intel-ultra', label: 'Intel Core Ultra' },
+    { id: 'intel-core', label: 'Intel Core i / 5 / 7' },
+    { id: 'amd-ryzen', label: 'AMD Ryzen' },
+    { id: 'snapdragon', label: 'Snapdragon X' },
+    { id: 'apple', label: 'Apple Silicon' },
+  ];
+  const getGpuGroups = () => [
+    { id: 'rtx-50', label: 'GeForce RTX 50' },
+    { id: 'rtx-40', label: 'GeForce RTX 40' },
+    { id: 'rtx-30', label: 'GeForce RTX 30' },
+    { id: 'dgpu-other', label: 'RTX 20 / GTX / RX / Quadro' },
+    { id: 'igpu', label: t('gpuIgpu') },
+  ];
+  const cpuGroupLabel = (id) => {
+    const g = CPU_GROUPS.find((x) => x.id === id);
+    return g ? g.label : id;
+  };
+  const gpuGroupLabel = (id) => {
+    const g = getGpuGroups().find((x) => x.id === id);
+    return g ? g.label : id;
+  };
+
+  function cpuGroupOf(cpu) {
+    const s = String(cpu || '').toLowerCase();
+    if (!s) return '';
+    if (/\bultra\b/.test(s)) return 'intel-ultra';
+    if (/\b(core|i[3579]-?\d|pentium|celeron|xeon)\b/.test(s)) return 'intel-core';
+    if (/\bryzen\b/.test(s)) return 'amd-ryzen';
+    if (/\bsnapdragon\b/.test(s)) return 'snapdragon';
+    if (/\b(apple|m[1-9]\b|a1[89]\b)/.test(s)) return 'apple';
+    return '';
+  }
+
+  function gpuGroupOf(gpu) {
+    const s = String(gpu || '').toLowerCase();
+    if (!s) return '';
+    if (/rtx\s*50\d\d/.test(s)) return 'rtx-50';
+    if (/rtx\s*40\d\d/.test(s)) return 'rtx-40';
+    if (!/quadro/.test(s) && /rtx\s*30\d\d/.test(s)) return 'rtx-30';
+    if (/\b(rtx\s*20\d\d|gtx\s*\d|quadro|t500|rx\s*\d{4}m|radeon\s*pro)\b/.test(s)) return 'dgpu-other';
+    if (/\b(arc|intel\s*graphics|iris|uhd|radeon\s*\d{3,4}[ms]|adreno)\b/.test(s)) return 'igpu';
+    return '';
+  }
+
+  function hasCat(l, c) {
+    if (c === 'all') return true;
+    if (c === 'display') return Object.keys(l.raw).some((k) => k.startsWith('display_') && l.raw[k]);
+    if (c === 'battery') return Object.keys(l.raw).some((k) => k.startsWith('battery_') && l.raw[k]) || l.charts.some((ch) => ch.testKey === 'procyon-battery');
+    return l.charts.some((ch) => ch.category === c);
   }
 
   /* ---------- Lọc & Sắp xếp ---------- */
@@ -124,10 +184,9 @@
       const matchText = tokens.every((t) => l.search.includes(t));
       if (!matchText) return false;
       if (state.brand !== 'all' && l.brand !== state.brand) return false;
-      if (state.category !== 'all') {
-        const hasCat = l.charts.some((ch) => ch.category === state.category);
-        if (!hasCat) return false;
-      }
+      if (!hasCat(l, state.category)) return false;
+      if (state.cpu !== 'all' && cpuGroupOf(l.raw.cpu) !== state.cpu) return false;
+      if (state.gpu !== 'all' && gpuGroupOf(l.raw.gpu) !== state.gpu) return false;
       return true;
     });
 
@@ -182,26 +241,56 @@
       }
     }
 
-    // Các điểm test tiêu biểu của máy: khi đang lọc theo danh mục, chỉ hiện bài thuộc đúng danh mục đó
+    // Các điểm test tiêu biểu của máy: khi đang lọc theo danh mục, chỉ hiện bài/chỉ số thuộc đúng danh mục đó
     const benchPills = [];
-    const ownCharts = l.charts.filter((ch) => !ch.ref || !l.measured);
-    let pickedCharts;
-    if (state.category !== 'all') {
-      const ownInCat = ownCharts.filter((ch) => ch.category === state.category);
-      pickedCharts = ownInCat.length ? ownInCat : l.charts.filter((ch) => ch.category === state.category);
-    } else {
-      pickedCharts = ownCharts;
-    }
-    pickedCharts.slice(0, 3).forEach((ch) => {
-      const hl = ch.items.find((i) => i.highlight);
-      const mainIdx = ch.series.length - 1;
-      if (hl && hl.values[mainIdx] != null) {
-        const unitStr = tUnit(ch.unit || '');
-        const valStr = U.fmtNumber(hl.values[mainIdx], ch.decimals) + (unitStr ? ' ' + unitStr : '');
-        const refSuffix = ch.ref && l.measured ? ' <small>(' + esc(t('refShort')) + ')</small>' : '';
-        benchPills.push('<div class="bench-row"><span>' + esc(ch.title) + refSuffix + '</span><b>' + esc(valStr) + '</b></div>');
+    if (state.category === 'display') {
+      const dispKeys = ['display_brightness', 'display_srgb', 'display_dcip3', 'display_adobergb', 'display_deltae', 'display_refresh_hz', 'display_panel', 'display_size'];
+      dispKeys.forEach((k) => {
+        if (benchPills.length >= 3 || !r[k]) return;
+        const mm = DB.metrics[k];
+        if (!mm) return;
+        const valStr = r[k] + (mm.unit ? ' ' + tUnit(mm.unit) : '');
+        benchPills.push('<div class="bench-row"><span>' + esc(tSpec(mm)) + '</span><b>' + esc(valStr) + '</b></div>');
+      });
+    } else if (state.category === 'battery') {
+      const pb = l.charts.find((ch) => ch.testKey === 'procyon-battery');
+      if (pb) {
+        const hl = pb.items.find((i) => i.highlight);
+        const mainIdx = pb.series.length - 1;
+        if (hl && hl.values[mainIdx] != null) {
+          const unitStr = tUnit(pb.unit || '');
+          const valStr = U.fmtNumber(hl.values[mainIdx], pb.decimals) + (unitStr ? ' ' + unitStr : '');
+          const refSuffix = pb.ref && l.measured ? ' <small>(' + esc(t('refShort')) + ')</small>' : '';
+          benchPills.push('<div class="bench-row"><span>' + esc(pb.title) + refSuffix + '</span><b>' + esc(valStr) + '</b></div>');
+        }
       }
-    });
+      ['battery_wh', 'battery_office', 'battery_video', 'battery_gaming', 'battery_charger_w'].forEach((k) => {
+        if (benchPills.length >= 3 || !r[k]) return;
+        const mm = DB.metrics[k];
+        if (!mm) return;
+        const valStr = r[k] + (mm.unit ? ' ' + tUnit(mm.unit) : '');
+        benchPills.push('<div class="bench-row"><span>' + esc(tSpec(mm)) + '</span><b>' + esc(valStr) + '</b></div>');
+      });
+    } else {
+      const ownCharts = l.charts.filter((ch) => !ch.ref || !l.measured);
+      let pickedCharts;
+      if (state.category !== 'all') {
+        const ownInCat = ownCharts.filter((ch) => ch.category === state.category);
+        pickedCharts = ownInCat.length ? ownInCat : l.charts.filter((ch) => ch.category === state.category);
+      } else {
+        pickedCharts = ownCharts;
+      }
+      pickedCharts.slice(0, 3).forEach((ch) => {
+        const hl = ch.items.find((i) => i.highlight);
+        const mainIdx = ch.series.length - 1;
+        if (hl && hl.values[mainIdx] != null) {
+          const unitStr = tUnit(ch.unit || '');
+          const valStr = U.fmtNumber(hl.values[mainIdx], ch.decimals) + (unitStr ? ' ' + unitStr : '');
+          const refSuffix = ch.ref && l.measured ? ' <small>(' + esc(t('refShort')) + ')</small>' : '';
+          benchPills.push('<div class="bench-row"><span>' + esc(ch.title) + refSuffix + '</span><b>' + esc(valStr) + '</b></div>');
+        }
+      });
+    }
 
     return (
       '<div class="card-cell">' +
@@ -297,8 +386,11 @@
       '<div class="filter-chips" id="catChips"></div>' +
       '<div class="brand-chips" id="brandChips" aria-label="' + esc(t('filterBrandAria')) + '"></div>' +
       '<div class="toolbar">' +
-      '<div id="count" class="muted"></div>' +
+      '<div class="toolbar-left"><div id="count" class="muted"></div>' +
+      '<button type="button" class="clear-filters" id="clearFilters" hidden>' + esc(t('clearFilters')) + '</button></div>' +
       '<div class="toolbar-right">' +
+      '<select id="cpuFilter" class="hw-sel" aria-label="' + esc(t('cpuFilterAria')) + '"></select>' +
+      '<select id="gpuFilter" class="hw-sel" aria-label="' + esc(t('gpuFilterAria')) + '"></select>' +
       '<label class="sort" id="sortWrap"' + (state.view === 'rank' ? ' hidden' : '') + '>' + esc(t('sortLabel')) + ' <select id="sort">' + sortOptions + '</select></label>' +
       viewSwitch +
       '</div>' +
@@ -309,17 +401,55 @@
     // Gắn sự kiện
     const q = document.getElementById('q');
     const sortSel = document.getElementById('sort');
+    const cpuSel = document.getElementById('cpuFilter');
+    const gpuSel = document.getElementById('gpuFilter');
+    const clearBtn = document.getElementById('clearFilters');
     let timer;
     q.addEventListener('input', () => {
       clearTimeout(timer);
       timer = setTimeout(() => {
         state.q = q.value.trim();
         state.shown = LAB.CONFIG.pageSize || 24;
-        history.replaceState(null, '', homeHash());
         renderFilterChips();
+        history.replaceState(null, '', homeHash());
         updateResults();
       }, 120);
     });
+
+    if (cpuSel) {
+      cpuSel.addEventListener('change', () => {
+        state.cpu = cpuSel.value;
+        state.shown = LAB.CONFIG.pageSize || 24;
+        renderFilterChips('cpu');
+        history.replaceState(null, '', homeHash());
+        updateResults();
+      });
+    }
+
+    if (gpuSel) {
+      gpuSel.addEventListener('change', () => {
+        state.gpu = gpuSel.value;
+        state.shown = LAB.CONFIG.pageSize || 24;
+        renderFilterChips('gpu');
+        history.replaceState(null, '', homeHash());
+        updateResults();
+      });
+    }
+
+    if (clearBtn) {
+      clearBtn.onclick = () => {
+        state.q = '';
+        state.category = 'all';
+        state.brand = 'all';
+        state.cpu = 'all';
+        state.gpu = 'all';
+        state.shown = LAB.CONFIG.pageSize || 24;
+        q.value = '';
+        renderFilterChips();
+        history.replaceState(null, '', homeHash());
+        updateResults();
+      };
+    }
 
     sortSel.addEventListener('change', () => {
       state.sort = sortSel.value;
@@ -364,39 +494,55 @@
     updateResults();
   }
 
-  // Cập nhật chéo số lượng máy trên thanh Danh mục và thanh Hãng (không giật trang)
-  function renderFilterChips() {
+  // Cập nhật chéo số lượng máy trên thanh Danh mục, Hãng, CPU và GPU (không giật trang)
+  function renderFilterChips(changed) {
     const catEl = document.getElementById('catChips');
     const brandEl = document.getElementById('brandChips');
+    const cpuSel = document.getElementById('cpuFilter');
+    const gpuSel = document.getElementById('gpuFilter');
+    const clearBtn = document.getElementById('clearFilters');
     if (!catEl || !brandEl) return;
 
     const tokens = U.normalize(state.q).split(/\s+/).filter(Boolean);
     const textPool = DB.laptops.filter((l) => tokens.every((tk) => l.search.includes(tk)));
-    const hasCat = (l, c) => c === 'all' || l.charts.some((ch) => ch.category === c);
+    const matches = (l, skip) => {
+      if (skip !== 'cat' && !hasCat(l, state.category)) return false;
+      if (skip !== 'brand' && state.brand !== 'all' && l.brand !== state.brand) return false;
+      if (skip !== 'cpu' && state.cpu !== 'all' && cpuGroupOf(l.raw.cpu) !== state.cpu) return false;
+      if (skip !== 'gpu' && state.gpu !== 'all' && gpuGroupOf(l.raw.gpu) !== state.gpu) return false;
+      return true;
+    };
 
-    // Nếu hãng đang chọn không còn máy trong danh mục mới thì tự trả về "Tất cả hãng"
-    const catPool = textPool.filter((l) => hasCat(l, state.category));
-    if (state.brand !== 'all' && !catPool.some((l) => l.brand === state.brand)) {
-      state.brand = 'all';
-    }
-    // Ngược lại, nếu danh mục đang chọn không còn máy trong hãng mới thì trả về "Tất cả máy"
-    const brandPool = textPool.filter((l) => state.brand === 'all' || l.brand === state.brand);
-    if (state.category !== 'all' && !brandPool.some((l) => hasCat(l, state.category))) {
-      state.category = 'all';
-    }
+    // Tự trả về "Tất cả" cho các bộ lọc xung đột (giữ nguyên bộ lọc vừa bấm nếu có)
+    const order = ['brand', 'cpu', 'gpu', 'cat'].filter((d) => d !== changed);
+    if (changed) order.push(changed);
+    order.forEach((dim) => {
+      if (dim === 'brand' && state.brand !== 'all' && !textPool.some((l) => matches(l, 'brand') && l.brand === state.brand)) {
+        state.brand = 'all';
+      } else if (dim === 'cpu' && state.cpu !== 'all' && !textPool.some((l) => matches(l, 'cpu') && cpuGroupOf(l.raw.cpu) === state.cpu)) {
+        state.cpu = 'all';
+      } else if (dim === 'gpu' && state.gpu !== 'all' && !textPool.some((l) => matches(l, 'gpu') && gpuGroupOf(l.raw.gpu) === state.gpu)) {
+        state.gpu = 'all';
+      } else if (dim === 'cat' && state.category !== 'all' && !textPool.some((l) => matches(l, 'cat') && hasCat(l, state.category))) {
+        state.category = 'all';
+      }
+    });
 
-    // 1. Thanh Danh mục (đếm theo hãng & từ khoá hiện tại)
+    // 1. Thanh Danh mục (đếm theo hãng, CPU, GPU & từ khoá hiện tại)
+    const catPool = textPool.filter((l) => matches(l, 'cat'));
     const catsDef = [
-      { id: 'all', label: t('catAll', { n: brandPool.length }), plain: true },
+      { id: 'all', label: t('catAll', { n: catPool.length }), plain: true },
       { id: 'cpu', label: t('catCpu') },
       { id: 'gpu', label: t('catGpu') },
       { id: 'games', label: t('catGames') },
       { id: 'ai', label: t('catAi') },
       { id: 'system', label: t('catSystem') },
+      { id: 'display', label: t('catDisplay') },
+      { id: 'battery', label: t('catBattery') },
     ];
-    const catHtml = catsDef
+    catEl.innerHTML = catsDef
       .map((c) => {
-        const cnt = c.id === 'all' ? brandPool.length : brandPool.filter((l) => hasCat(l, c.id)).length;
+        const cnt = c.id === 'all' ? catPool.length : catPool.filter((l) => hasCat(l, c.id)).length;
         if (c.id !== 'all' && cnt === 0) return '';
         const text = c.plain ? esc(c.label) : esc(c.label) + ' <span>' + cnt + '</span>';
         return (
@@ -407,21 +553,20 @@
         );
       })
       .join('');
-    catEl.innerHTML = catHtml;
     catEl.querySelectorAll('.chip').forEach((btn) => {
       btn.onclick = () => {
         state.category = btn.dataset.cat;
         state.shown = LAB.CONFIG.pageSize || 24;
-        renderFilterChips();
+        renderFilterChips('cat');
         history.replaceState(null, '', homeHash());
         updateResults();
       };
     });
 
-    // 2. Thanh Hãng (đếm theo danh mục & từ khoá hiện tại)
-    const activeCatPool = textPool.filter((l) => hasCat(l, state.category));
+    // 2. Thanh Hãng
+    const brandPool = textPool.filter((l) => matches(l, 'brand'));
     const brandCounts = {};
-    activeCatPool.forEach((l) => { if (l.brand) brandCounts[l.brand] = (brandCounts[l.brand] || 0) + 1; });
+    brandPool.forEach((l) => { if (l.brand) brandCounts[l.brand] = (brandCounts[l.brand] || 0) + 1; });
     const brandList = Object.keys(brandCounts).sort((a, b) => brandCounts[b] - brandCounts[a] || a.localeCompare(b, 'vi'));
 
     if (brandList.length < 2) {
@@ -444,11 +589,52 @@
         btn.onclick = () => {
           state.brand = btn.dataset.brand;
           state.shown = LAB.CONFIG.pageSize || 24;
-          renderFilterChips();
+          renderFilterChips('brand');
           history.replaceState(null, '', homeHash());
           updateResults();
         };
       });
+    }
+
+    // 3. Ô lọc dòng CPU
+    if (cpuSel) {
+      const cpuPool = textPool.filter((l) => matches(l, 'cpu'));
+      const cpuCounts = {};
+      cpuPool.forEach((l) => {
+        const g = cpuGroupOf(l.raw.cpu);
+        if (g) cpuCounts[g] = (cpuCounts[g] || 0) + 1;
+      });
+      cpuSel.innerHTML =
+        '<option value="all">' + esc(t('cpuAll')) + '</option>' +
+        CPU_GROUPS
+          .filter((g) => cpuCounts[g.id] > 0)
+          .map((g) => '<option value="' + esc(g.id) + '"' + (state.cpu === g.id ? ' selected' : '') + '>' + esc(g.label) + ' (' + cpuCounts[g.id] + ')</option>')
+          .join('');
+      cpuSel.value = state.cpu;
+      cpuSel.classList.toggle('active', state.cpu !== 'all');
+    }
+
+    // 4. Ô lọc dòng GPU
+    if (gpuSel) {
+      const gpuPool = textPool.filter((l) => matches(l, 'gpu'));
+      const gpuCounts = {};
+      gpuPool.forEach((l) => {
+        const g = gpuGroupOf(l.raw.gpu);
+        if (g) gpuCounts[g] = (gpuCounts[g] || 0) + 1;
+      });
+      gpuSel.innerHTML =
+        '<option value="all">' + esc(t('gpuAll')) + '</option>' +
+        getGpuGroups()
+          .filter((g) => gpuCounts[g.id] > 0)
+          .map((g) => '<option value="' + esc(g.id) + '"' + (state.gpu === g.id ? ' selected' : '') + '>' + esc(g.label) + ' (' + gpuCounts[g.id] + ')</option>')
+          .join('');
+      gpuSel.value = state.gpu;
+      gpuSel.classList.toggle('active', state.gpu !== 'all');
+    }
+
+    if (clearBtn) {
+      const hasAny = !!(state.q || state.category !== 'all' || state.brand !== 'all' || state.cpu !== 'all' || state.gpu !== 'all');
+      clearBtn.hidden = !hasAny;
     }
     syncSortSelect();
   }
@@ -460,7 +646,7 @@
       { id: 'tests', label: t('sortTests') },
     ];
     const metricSorts = (DB.sorts || [])
-      .filter((s) => state.category === 'all' || s.category === state.category)
+      .filter((s) => state.category === 'all' || s.category === state.category || (state.category === 'battery' && s.id === 'm:procyon-battery.score'))
       .map((s) => {
         const m = DB.metrics[s.id.slice(2)];
         if (!m) return s;
@@ -487,10 +673,13 @@
       gpu: ['3dmark-time-spy.score', '3dmark-fire-strike.score', '3dmark-steel-nomad-light.score', '3dmark-wild-life-extreme.score'],
       games: ['cyberpunk-2077-1080p-low-settings.score', 'cyberpunk-2077-1080p-low-settings-frame-gen-2x.score'],
       system: ['pcmark-10.score', 'procyon-battery.score', 'pcmark-10-applications.score'],
+      display: ['display_brightness', 'display_srgb', 'display_adobergb', 'display_dcip3', 'display_deltae'],
+      battery: ['battery_wh', 'procyon-battery.score', 'battery_office', 'battery_video'],
       all: ['cinebench-2024.da-nhan', '3dmark-time-spy.score', 'geekbench-6.da-nhan', 'cinebench-2026.da-nhan'],
     };
+    const inActiveCat = (m) => m && (state.category === 'all' || m.category === state.category || (state.category === 'battery' && m.testKey === 'procyon-battery'));
     const cols = [];
-    if (metricKey && DB.metrics[metricKey] && (state.category === 'all' || DB.metrics[metricKey].category === state.category)) {
+    if (metricKey && inActiveCat(DB.metrics[metricKey])) {
       cols.push(metricKey);
     }
     const pref = preferredByCat[state.category] || (state.category === 'all' ? preferredByCat.all : []);
@@ -500,7 +689,7 @@
     });
     if (cols.length < 2 && state.category !== 'all') {
       Object.values(DB.metrics)
-        .filter((m) => m.dynamic && m.category === state.category && DB.stats[m.key])
+        .filter((m) => (m.dynamic || (!m.noRank && m.type !== 'text')) && inActiveCat(m) && DB.stats[m.key])
         .forEach((m) => {
           if (cols.length < 2 && cols.indexOf(m.key) < 0) cols.push(m.key);
         });
@@ -530,7 +719,8 @@
             const val = l.v[k];
             const m = DB.metrics[k] || {};
             if (val == null) return '<td class="num muted">—</td>';
-            return '<td class="num">' + esc(U.fmtNumber(val, m.decimals)) + '</td>';
+            const txt = m.type === 'duration' && l.raw[k] ? l.raw[k] : U.fmtNumber(val, m.decimals);
+            return '<td class="num">' + esc(txt) + '</td>';
           })
           .join('');
         return (
@@ -566,23 +756,82 @@
 
   function renderRankView(list) {
     LAST_RANK = null;
-    // Lấy tất cả bài test có ít nhất 1 máy Tinh tế đo (để cả danh mục ít máy như AI cục bộ vẫn hiện đúng)
-    const allMetrics = Object.values(DB.metrics)
-      .filter((m) => !m.noRank && m.type !== 'text' && DB.stats[m.key] && DB.stats[m.key].values.length >= 1)
-      .sort((a, b) => LAB.SECTION_ORDER.indexOf(a.category) - LAB.SECTION_ORDER.indexOf(b.category) || metricFullLabel(a).localeCompare(metricFullLabel(b), 'vi'))
-      .map((m) => ({ key: m.key, label: metricFullLabel(m) + (m.lowerBetter ? ' (' + t('lowerBetter') + ')' : ''), category: m.category }));
+    const inCat = (m) => state.category === 'all' || m.category === state.category || (state.category === 'battery' && m.testKey === 'procyon-battery');
+    const pool = Object.values(DB.metrics)
+      .filter((m) => !m.noRank && m.type !== 'text' && DB.stats[m.key] && DB.stats[m.key].values.length >= 1 && inCat(m))
+      .sort((a, b) => {
+        const ca = state.category === 'battery' && a.testKey === 'procyon-battery' ? 'battery' : a.category;
+        const cb = state.category === 'battery' && b.testKey === 'procyon-battery' ? 'battery' : b.category;
+        return LAB.SECTION_ORDER.indexOf(ca) - LAB.SECTION_ORDER.indexOf(cb) || metricFullLabel(a).localeCompare(metricFullLabel(b), 'vi');
+      });
 
-    const pool = allMetrics.filter((s) => state.category === 'all' || s.category === state.category);
     if (!pool.length) {
       return '<div class="empty">' + esc(state.category === 'all' ? t('rankNone') : t('rankNoCat')) + '</div>';
     }
 
+    const countOf = (k) => list.filter((l) => l.measured && l.v[k] != null).length;
+
+    // Gom các bài test nhiều series (vd Đơn nhân / Đa nhân, 4 model AI) thành 1 dòng gọn ở cột trái
+    const groupMap = {};
+    const groups = [];
+    pool.forEach((m) => {
+      const gid = m.dynamic ? m.testKey : m.key;
+      const gcat = state.category === 'battery' && m.testKey === 'procyon-battery' ? 'battery' : m.category;
+      if (!groupMap[gid]) {
+        groupMap[gid] = {
+          id: gid,
+          category: gcat,
+          title: m.dynamic ? (m.testTitle || m.label) : tSpec(m),
+          items: [],
+          count: 0,
+        };
+        groups.push(groupMap[gid]);
+      }
+      groupMap[gid].items.push(m);
+    });
+
+    groups.forEach((g) => {
+      const hasMultiSingle = g.items.some((x) => x.seriesKey === 'da-nhan') && g.items.some((x) => x.seriesKey === 'don-nhan');
+      if (hasMultiSingle) {
+        g.items.sort((a, b) => (a.seriesKey === 'da-nhan' ? -1 : b.seriesKey === 'da-nhan' ? 1 : 0));
+      } else if (g.items.length > 1 && g.items[0].dynamic) {
+        const testDef = DB.tests && DB.tests[g.items[0].testKey];
+        if (testDef && Array.isArray(testDef.series)) {
+          g.items.sort((a, b) => testDef.series.indexOf(a.label) - testDef.series.indexOf(b.label));
+        }
+      }
+      g.count = Math.max(...g.items.map((x) => countOf(x.key)));
+    });
+
+    const hasData = groups.filter((g) => g.count > 0);
+    const visibleGroups = hasData.length ? hasData : groups;
+
+    let activeGroup = visibleGroups.find((g) => g.items.some((x) => x.key === state.rankMetric));
     let activeKey = state.rankMetric;
-    if (!pool.some((s) => s.key === activeKey)) {
-      const pref = ['cinebench-2024.da-nhan', '3dmark-time-spy.score', 'geekbench-6.da-nhan', 'cinebench-2026.da-nhan'];
-      activeKey = pref.find((k) => pool.some((s) => s.key === k)) || pool[0].key;
-      state.rankMetric = activeKey;
+    if (!activeGroup) {
+      const pref = [
+        'cinebench-2024.da-nhan',
+        'cinebench-2026.da-nhan',
+        'geekbench-6.da-nhan',
+        '3dmark-time-spy.score',
+        'cinebench-r20.da-nhan',
+        'procyon-battery.score',
+        'display_brightness',
+        'battery_wh',
+      ];
+      const prefKey = pref.find((k) => visibleGroups.some((g) => g.items.some((x) => x.key === k)));
+      if (prefKey) {
+        activeGroup = visibleGroups.find((g) => g.items.some((x) => x.key === prefKey));
+        activeKey = prefKey;
+      } else {
+        activeGroup = visibleGroups.slice().sort((a, b) => b.count - a.count)[0];
+        activeKey = activeGroup.items[0].key;
+      }
+    } else if (countOf(activeKey) === 0) {
+      const firstAvail = activeGroup.items.find((x) => countOf(x.key) > 0);
+      if (firstAvail) activeKey = firstAvail.key;
     }
+    state.rankMetric = activeKey;
 
     const meta = DB.metrics[activeKey] || {};
     const lower = !!meta.lowerBetter;
@@ -609,7 +858,7 @@
       };
     }
 
-    // Cột trái: danh sách bài test theo nhóm (điện thoại dùng ô chọn)
+    // Cột trái: danh sách bài test đã gom gọn theo nhóm
     const catTitles = {
       cpu: t('catCpu'),
       gpu: t('catGpu'),
@@ -619,20 +868,47 @@
       display: t('catDisplay'),
       battery: t('catBattery'),
     };
-    const countOf = (k) => list.filter((l) => l.measured && l.v[k] != null).length;
+    const defaultKeyOf = (g) => {
+      const firstAvail = g.items.find((x) => countOf(x.key) > 0);
+      return firstAvail ? firstAvail.key : g.items[0].key;
+    };
     let lastCat = '';
-    const side = pool
-      .map((s) => {
-        const head = s.category !== lastCat ? '<div class="lb-side-h">' + esc(catTitles[s.category] || t('catOther')) + '</div>' : '';
-        lastCat = s.category;
-        const on = s.key === activeKey;
-        return head + '<button type="button" class="lb-side-item' + (on ? ' active' : '') + '" data-rm="' + esc(s.key) + '" aria-pressed="' + on + '">' +
-          '<span>' + esc(s.label) + '</span><i>' + countOf(s.key) + '</i></button>';
+    const side = visibleGroups
+      .map((g) => {
+        const head = g.category !== lastCat ? '<div class="lb-side-h">' + esc(catTitles[g.category] || t('catOther')) + '</div>' : '';
+        lastCat = g.category;
+        const on = g === activeGroup;
+        const suffix = g.items.length === 1 && g.items[0].lowerBetter ? ' (' + t('lowerBetter') + ')' : '';
+        return (
+          head +
+          '<button type="button" class="lb-side-item' + (on ? ' active' : '') + '" data-rm="' + esc(defaultKeyOf(g)) + '" aria-pressed="' + on + '">' +
+          '<span>' + esc(g.title + suffix) + '</span><i>' + g.count + '</i></button>'
+        );
       })
       .join('');
-    const optsHtml = pool
-      .map((s) => '<option value="' + esc(s.key) + '"' + (s.key === activeKey ? ' selected' : '') + '>' + esc(s.label) + '</option>')
-      .join('');
+
+    const distinctCats = new Set(visibleGroups.map((g) => g.category)).size;
+    let optsHtml;
+    if (distinctCats >= 2) {
+      let curCat = '';
+      optsHtml = visibleGroups
+        .map((g) => {
+          const open = g.category !== curCat ? (curCat ? '</optgroup>' : '') + '<optgroup label="' + esc(catTitles[g.category] || t('catOther')) + '">' : '';
+          curCat = g.category;
+          const valKey = g === activeGroup ? activeKey : defaultKeyOf(g);
+          const suffix = g.items.length === 1 && g.items[0].lowerBetter ? ' (' + t('lowerBetter') + ')' : '';
+          return open + '<option value="' + esc(valKey) + '"' + (g === activeGroup ? ' selected' : '') + '>' + esc(g.title + suffix) + '</option>';
+        })
+        .join('') + (curCat ? '</optgroup>' : '');
+    } else {
+      optsHtml = visibleGroups
+        .map((g) => {
+          const valKey = g === activeGroup ? activeKey : defaultKeyOf(g);
+          const suffix = g.items.length === 1 && g.items[0].lowerBetter ? ' (' + t('lowerBetter') + ')' : '';
+          return '<option value="' + esc(valKey) + '"' + (g === activeGroup ? ' selected' : '') + '>' + esc(g.title + suffix) + '</option>';
+        })
+        .join('');
+    }
 
     const dlBtn = ranked.length
       ? '<button type="button" class="chart-dl" id="rankDlBtn" title="' + esc(t('dlImgTip')) + '">' +
@@ -646,6 +922,20 @@
       '<div class="lb-desc">' + esc(lower ? t('lowerBetterDesc') : t('higherBetterDesc')) + '. ' + esc(t('rankMeasured', { n: ranked.length })) + '.</div></div>' +
       '<div class="lb-head-act"><select class="lb-sel" id="rankMetricSel" aria-label="' + esc(t('rankSelectAria')) + '">' + optsHtml + '</select>' + dlBtn + '</div>' +
       '</div>';
+
+    const seriesTabs = activeGroup.items.length >= 2
+      ? '<div class="lb-series" role="tablist" aria-label="' + esc(activeGroup.title) + '">' +
+        activeGroup.items
+          .map((m) => {
+            const on = m.key === activeKey;
+            return (
+              '<button type="button" role="tab" data-rm="' + esc(m.key) + '" aria-selected="' + on + '">' +
+              esc(tSeries(m.seriesKey, m.label)) + '</button>'
+            );
+          })
+          .join('') +
+        '</div>'
+      : '';
 
     let body;
     if (!ranked.length) {
@@ -678,7 +968,7 @@
         '</div>';
     }
 
-    return '<div class="lb"><nav class="lb-side" aria-label="' + esc(t('rankSelectAria')) + '">' + side + '</nav><div class="lb-main">' + head + body + '</div></div>';
+    return '<div class="lb"><nav class="lb-side" aria-label="' + esc(t('rankSelectAria')) + '">' + side + '</nav><div class="lb-main">' + head + seriesTabs + body + '</div></div>';
   }
 
   function updateResults() {
@@ -691,6 +981,8 @@
     const filters = [];
     if (state.q) filters.push('“' + state.q + '”');
     if (state.brand !== 'all') filters.push(state.brand);
+    if (state.cpu !== 'all') filters.push(cpuGroupLabel(state.cpu));
+    if (state.gpu !== 'all') filters.push(gpuGroupLabel(state.gpu));
     count.textContent = filters.length
       ? t('foundCount', { n: list.length, f: filters.join(' · ') })
       : t('testedCount', { n: list.length });
