@@ -16,7 +16,7 @@ Luật chung của repo xem ở `AGENTS.md`.
   - So sánh 2–4 máy (`#/so-sanh`), tab Cinebench/Geekbench/3DMark, tải biểu đồ về PNG
   - Giao diện kiểu bảng số liệu (PR #13, đã merge): trang chủ mặc định là bảng xếp hạng với cột chọn bài test bên trái; trang máy có số lớn + dải phân bố; trang so sánh có "Bảng điểm" dạng ma trận. Góc vuông, kẻ mảnh, số font IBM Plex Mono, bỏ pill/bóng/emoji. Tên máy hiện kèm hãng qua `fullName()` trong `js/app.js`.
   - Đã deploy thử nghiệm trên GitHub Pages (`https://pnghuy.github.io/PC-data-Manager/`) qua workflow `.github/workflows/deploy-pages.yml`
-- **PR đang mở:** không có.
+- **PR đang mở:** nhánh `polish-live-fixes-and-compare-ux` (sửa 4 lỗi nhỏ trên bản live, tinh chỉnh khung ảnh thẻ 96×64 ngang, thêm chọn máy trực tiếp ở trang So sánh/trang máy, sắp xếp theo cột ở Bảng gọn, tải PNG từ Bảng xếp hạng và đồng bộ `data/kho-snapshot.js` 47/51 ảnh máy).
 - **Chưa làm:**
   - Ảnh của 4 máy: Dell XPS 14, Razer Blade 16, Strix SCAR 18 2025, ThinkPad T14 Gen 7 (chờ anh gửi)
   - Link bài review (`review_url`) của một số máy trong `laptops.json`
@@ -112,3 +112,4 @@ Muốn làm việc khác thì thay nửa sau của câu bằng việc cụ thể
 | 2026-12-23 | Claude | tinhte-charts PR #14: MSI GE66 Raider, GP66 Leopard, pin Precision 5750; thêm R20/R15 vào nhóm Cinebench trong app; cập nhật HANDOFF cho Antigravity |
 | 2026-12-23 | Antigravity | Sửa phân loại UL Procyon AI Text Generation về nhóm AI cục bộ (`js/schema.js`) và đồng bộ `data/kho-snapshot.js` (78 thiết bị / 51 thẻ máy) |
 | 2026-12-23 | Claude | tinhte-charts PR #15: thêm ảnh cho 47 máy từ bài trên Tinh tế; cập nhật HANDOFF cho Antigravity |
+| 2026-12-23 | Antigravity | Sửa nhãn Màn hình/Pin ở Bảng xếp hạng, thêm màu series thứ 4, sửa `fullName()` trên biểu đồ so sánh, bổ sung i18n (gồm 5 key PR #13 còn thiếu ở `zh`/`ja`/`ko`/`es`), khung ảnh thẻ 96×64, chọn máy trực tiếp trang So sánh & so sánh nhanh trang máy, sắp xếp cột Bảng gọn, tải PNG Bảng xếp hạng, đồng bộ `data/kho-snapshot.js` (47/51 ảnh) |

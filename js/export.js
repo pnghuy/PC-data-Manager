@@ -11,7 +11,7 @@
   const FONT = "'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif";
   const C = {
     bg: '#ffffff', text: '#1c1e21', muted: '#65676b', line: '#e4e6eb', track: '#e9edf3',
-    hlBg: '#e7f1fe', accent: '#0768ea', other: '#9aa4b2', series: ['#0768ea', '#5aaf33', '#f59e0b'],
+    hlBg: '#e7f1fe', accent: '#0768ea', other: '#9aa4b2', series: ['#0768ea', '#5aaf33', '#f59e0b', '#8b5cf6'],
   };
 
   function wrap(ctx, text, maxW, maxLines) {
@@ -50,7 +50,8 @@
     const measure = document.createElement('canvas').getContext('2d');
     measure.font = '600 19px ' + FONT;
     const rows = items.map((it) => {
-      const name = it.name + (it.ref ? ' (tham khảo)' : '');
+      const refTxt = opts.refLabel || 'tham khảo';
+      const name = it.name + (it.ref ? ' (' + refTxt + ')' : '');
       const lines = wrap(measure, name, NAME_W, 2);
       const barsH = series.length * BAR_H + (series.length - 1) * BAR_GAP;
       const textH = lines.length * 24 + (it.sub ? 20 : 0);
