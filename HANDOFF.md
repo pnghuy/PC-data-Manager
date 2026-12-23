@@ -9,16 +9,17 @@ Luật chung của repo xem ở `AGENTS.md`.
 
 - **Cập nhật lần cuối:** 2026-12-23, Claude
 - **`main` đang có:**
-  - App đọc `kho.json` và `laptops.json` của tinhte-charts, hiện 32 máy
+  - App đọc `kho.json` và `laptops.json` của tinhte-charts, hiện 51 máy
   - Giao diện public chuẩn màu & phong cách Tinhte.vn (`#0768ea`, mặc định Light mode, Dark mode xám than `#18191a`) + Logo Phương án A (PR #9)
   - Nút chuyển Sáng/Tối (PR #8), dàn trang chống cuộn dài với lọc hãng + 3 nút icon chế độ xem + dải KPI & tab trang máy (PR #10)
   - Đa ngôn ngữ giao diện 6 thứ tiếng (`vi` mặc định + `en`, `zh`, `ja`, `ko`, `es`) và bộ lọc chéo Danh mục × Hãng đồng bộ với thẻ máy, bảng gọn, sắp xếp, bảng xếp hạng (PR #11)
   - So sánh 2–4 máy (`#/so-sanh`), tab Cinebench/Geekbench/3DMark, tải biểu đồ về PNG
   - Giao diện kiểu bảng số liệu (PR #13, đã merge): trang chủ mặc định là bảng xếp hạng với cột chọn bài test bên trái; trang máy có số lớn + dải phân bố; trang so sánh có "Bảng điểm" dạng ma trận. Góc vuông, kẻ mảnh, số font IBM Plex Mono, bỏ pill/bóng/emoji. Tên máy hiện kèm hãng qua `fullName()` trong `js/app.js`.
   - Đã deploy thử nghiệm trên GitHub Pages (`https://pnghuy.github.io/PC-data-Manager/`) qua workflow `.github/workflows/deploy-pages.yml`
-- **PR đang mở:** không có ở repo này. Bên tinhte-charts có PR #14 (dữ liệu, xem mục Dữ liệu bên dưới).
+- **PR đang mở:** bên tinhte-charts có PR #15 (ảnh máy, xem mục Dữ liệu bên dưới).
 - **Chưa làm:**
-  - Ảnh thực tế máy và link bài review trong `laptops.json` (hầu hết máy chưa có, cần anh cung cấp)
+  - Ảnh của 4 máy: Dell XPS 14, Razer Blade 16, Strix SCAR 18 2025, ThinkPad T14 Gen 7 (chờ anh gửi)
+  - Link bài review (`review_url`) của một số máy trong `laptops.json`
   - Gắn tên miền riêng sau khi hoàn thiện ảnh máy
 
 ## Dữ liệu ở tinhte-charts (Claude làm, Antigravity nên biết)
@@ -27,13 +28,16 @@ Luật chung của repo xem ở `AGENTS.md`.
 - **Bài test mới trong `kho.tests`:** `cinebench-r20`, `cinebench-r15` (cpu, series Đơn nhân/Đa nhân). App đọc qua `kho.tests`; đã thêm 2 id này vào nhóm Cinebench trong `FAMILIES` (`js/app.js`, PR bàn giao 2026-12-23).
 - **Trường mới `notes` trong `laptops.json`:** ghi nguồn khi có điểm tham khảo (vd GB6 đa nhân của Zephyrus DUO/G16, Razer Blade 16, TUF A14 2025 lấy từ XDA/Tom's Guide/Notebookcheck vì số cũ nhập nhầm từ PCMark 10) và lý do chọn số. App đã hiện `notes` ở mục Ghi chú trang máy.
 - **Id cũ giữ nguyên dù tên chip đã sửa:** `zenbook-duo-2026-ultra-9-386h-laptop` thực ra là Core Ultra X9 388H; `tuf-a14-ryzen-7-350-radeon-8060s-laptop` là TUF Gaming A14 2025, Ryzen AI 7 350 + RTX 5060. Đừng suy cấu hình từ id.
-- **tinhte-charts PR #14 (đang mở):** thêm MSI GE66 Raider, MSI GP66 Leopard (bk9sw), pin Dell Precision 5750 = 97 Wh.
-- **Ảnh máy (`image_url`):** một thread Claude khác đang lấy ảnh từ chính bài review trên Tinh tế (anh đồng ý 2026-12-23); máy không có bài thì anh gửi ảnh. Đừng làm trùng việc này.
+- **tinhte-charts PR #14 (merged 2026-12-23):** thêm MSI GE66 Raider, MSI GP66 Leopard (bk9sw), pin Dell Precision 5750 = 97 Wh.
+- **Ảnh máy (`image_url`), tinhte-charts PR #15 (đang mở):** Claude đã điền 47/51 máy, lấy từ bài trên Tinh tế. **Antigravity đừng làm lại việc này.**
+  - Link trỏ thẳng tới host ảnh của Tinh tế: `photo2.tinhte.vn` (ảnh 2021–2022 tự chuyển sang `sb.tinhte.vn`), `tinhte2.tinhte.vn`, `storage-tinhte.vncdn.vn`. Nếu sau này thêm CSP hoặc proxy ảnh thì phải cho phép đủ các host này.
+  - Dùng ảnh máy cùng vỏ: Zenbook S 14 (Core Ultra X7), Zenbook 14 (8840U), Zenbook 14 (125H). 5 máy Acer Nitro ProPanel dùng chung một ảnh.
+  - Ảnh gốc rộng khoảng 2048px. Thẻ máy cắt vuông bằng `object-fit: cover`, nên chọn ảnh có máy nằm giữa khung.
 - Báo cáo chi tiết và các số còn chờ xác nhận nằm ở thư mục dự án của Claude: `laptop-lab/dien-diem-bai-pnghuy-2024-2026.md`, `laptop-lab/dien-diem-bai-bk9sw-2020-2024.md`.
 
 ## Việc tiếp theo (theo thứ tự)
 
-1. **Ảnh máy trong `laptops.json`:** Claude đang làm (xem mục Dữ liệu); sau khi xong thì kiểm tra thẻ máy hiện ảnh đúng.
+1. **Ảnh 4 máy còn thiếu** (Dell XPS 14, Razer Blade 16, Strix SCAR 18 2025, ThinkPad T14 Gen 7): khi anh gửi ảnh thì thêm `image_url` vào `laptops.json`.
 2. **Gắn tên miền riêng & public chính thức** (anh chưa chọn tên miền, đừng hỏi lại)
    - Sau khi giao diện, logo và ảnh máy đã chỉn chu, gắn tên miền riêng (Cloudflare Pages hoặc GitHub Pages, xem mục 5 `README.md`).
 3. **(Chờ dữ liệu) Geekbench cắm sạc và chạy pin**
@@ -106,3 +110,4 @@ Muốn làm việc khác thì thay nửa sau của câu bằng việc cụ thể
 | 2026-11-27 | Claude | Làm mới giao diện kiểu bảng số liệu: bảng xếp hạng mặc định, dải phân bố ở trang máy, bảng điểm ma trận ở trang so sánh |
 | 2026-11-27 | Claude | tinhte-charts PR #8: điền điểm từ bài review của pnghuy và bk9sw, thêm bài test `cinebench-r20`/`cinebench-r15`, trường `notes` |
 | 2026-12-23 | Claude | tinhte-charts PR #14: MSI GE66 Raider, GP66 Leopard, pin Precision 5750; thêm R20/R15 vào nhóm Cinebench trong app; cập nhật HANDOFF cho Antigravity |
+| 2026-12-23 | Claude | tinhte-charts PR #15: thêm ảnh cho 47 máy từ bài trên Tinh tế; cập nhật HANDOFF cho Antigravity |
