@@ -15,8 +15,9 @@ Luật chung của repo xem ở `AGENTS.md`.
   - Đa ngôn ngữ giao diện 6 thứ tiếng (`vi` mặc định + `en`, `zh`, `ja`, `ko`, `es`) và bộ lọc chéo Danh mục × Hãng đồng bộ với thẻ máy, bảng gọn, sắp xếp, bảng xếp hạng (PR #11)
   - So sánh 2–4 máy (`#/so-sanh`), tab Cinebench/Geekbench/3DMark, tải biểu đồ về PNG
   - Giao diện kiểu bảng số liệu (PR #13, đã merge): trang chủ mặc định là bảng xếp hạng với cột chọn bài test bên trái; trang máy có số lớn + dải phân bố; trang so sánh có "Bảng điểm" dạng ma trận. Góc vuông, kẻ mảnh, số font IBM Plex Mono, bỏ pill/bóng/emoji. Tên máy hiện kèm hãng qua `fullName()` trong `js/app.js`.
+  - Hoàn thiện bản live (PR #17, đã merge): sửa nhãn Màn hình/Pin ở Bảng xếp hạng, màu series thứ 4, `fullName()` ở biểu đồ so sánh, bổ sung i18n, khung ảnh thẻ 96×64, chọn máy trực tiếp ở trang So sánh/trang máy, sắp xếp theo cột ở Bảng gọn, tải PNG từ Bảng xếp hạng và đồng bộ `data/kho-snapshot.js` 47/51 ảnh máy.
   - Đã deploy thử nghiệm trên GitHub Pages (`https://pnghuy.github.io/PC-data-Manager/`) qua workflow `.github/workflows/deploy-pages.yml`
-- **PR đang mở:** nhánh `polish-live-fixes-and-compare-ux` (sửa 4 lỗi nhỏ trên bản live, tinh chỉnh khung ảnh thẻ 96×64 ngang, thêm chọn máy trực tiếp ở trang So sánh/trang máy, sắp xếp theo cột ở Bảng gọn, tải PNG từ Bảng xếp hạng và đồng bộ `data/kho-snapshot.js` 47/51 ảnh máy).
+- **PR đang mở:** nhánh `ux-group2-leaderboard-tabs-chips` (thu gọn cột chọn bài test ở Bảng xếp hạng kèm thanh chuyển series & tự chọn bài có dữ liệu, thêm tab lọc Màn hình/Pin trên trang chủ, thêm bộ lọc nhanh dòng chip CPU/GPU + nút Xoá lọc).
 - **Chưa làm:**
   - Ảnh của 4 máy: Dell XPS 14, Razer Blade 16, Strix SCAR 18 2025, ThinkPad T14 Gen 7 (chờ anh gửi)
   - Link bài review (`review_url`) của một số máy trong `laptops.json`
@@ -112,4 +113,5 @@ Muốn làm việc khác thì thay nửa sau của câu bằng việc cụ thể
 | 2026-12-23 | Claude | tinhte-charts PR #14: MSI GE66 Raider, GP66 Leopard, pin Precision 5750; thêm R20/R15 vào nhóm Cinebench trong app; cập nhật HANDOFF cho Antigravity |
 | 2026-12-23 | Antigravity | Sửa phân loại UL Procyon AI Text Generation về nhóm AI cục bộ (`js/schema.js`) và đồng bộ `data/kho-snapshot.js` (78 thiết bị / 51 thẻ máy) |
 | 2026-12-23 | Claude | tinhte-charts PR #15: thêm ảnh cho 47 máy từ bài trên Tinh tế; cập nhật HANDOFF cho Antigravity |
-| 2026-12-23 | Antigravity | Sửa nhãn Màn hình/Pin ở Bảng xếp hạng, thêm màu series thứ 4, sửa `fullName()` trên biểu đồ so sánh, bổ sung i18n (gồm 5 key PR #13 còn thiếu ở `zh`/`ja`/`ko`/`es`), khung ảnh thẻ 96×64, chọn máy trực tiếp trang So sánh & so sánh nhanh trang máy, sắp xếp cột Bảng gọn, tải PNG Bảng xếp hạng, đồng bộ `data/kho-snapshot.js` (47/51 ảnh) |
+| 2026-12-23 | Antigravity | PR #17: sửa nhãn Màn hình/Pin ở Bảng xếp hạng, thêm màu series thứ 4, sửa `fullName()` trên biểu đồ so sánh, bổ sung i18n (gồm 5 key PR #13 còn thiếu ở `zh`/`ja`/`ko`/`es`), khung ảnh thẻ 96×64, chọn máy trực tiếp trang So sánh & so sánh nhanh trang máy, sắp xếp cột Bảng gọn, tải PNG Bảng xếp hạng, đồng bộ `data/kho-snapshot.js` (47/51 ảnh) |
+| 2026-12-23 | Antigravity | Nhóm 2 UX: thu gọn cột trái Bảng xếp hạng (42 → 31 dòng, tab chuyển series, tự chọn bài có điểm cho cả 9/9 hãng), thêm tab lọc Màn hình (19) & Pin (22), bộ lọc nhanh dòng chip CPU/GPU đồng bộ 4 chiều + nút Xoá lọc |
