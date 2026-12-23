@@ -15,13 +15,16 @@ Luật chung của repo xem ở `AGENTS.md`.
   - Đa ngôn ngữ giao diện 6 thứ tiếng (`vi` mặc định + `en`, `zh`, `ja`, `ko`, `es`) và bộ lọc chéo Danh mục × Hãng đồng bộ với thẻ máy, bảng gọn, sắp xếp, bảng xếp hạng (PR #11)
   - So sánh 2–4 máy (`#/so-sanh`), tab Cinebench/Geekbench/3DMark, tải biểu đồ về PNG
   - Giao diện kiểu bảng số liệu (PR #13, đã merge): trang chủ mặc định là bảng xếp hạng với cột chọn bài test bên trái; trang máy có số lớn + dải phân bố; trang so sánh có "Bảng điểm" dạng ma trận. Góc vuông, kẻ mảnh, số font IBM Plex Mono, bỏ pill/bóng/emoji. Tên máy hiện kèm hãng qua `fullName()` trong `js/app.js`.
+  - Phân loại AI & snapshot (PR #15, đã merge): đưa nhóm `ai` lên đầu `LAB.CATEGORIES` trong `js/schema.js` để bắt đúng `UL Procyon AI Text Generation` & các bài AI tương lai; đồng bộ `data/kho-snapshot.js` (78 thiết bị / 51 thẻ máy).
   - Hoàn thiện bản live (PR #17, đã merge): sửa nhãn Màn hình/Pin ở Bảng xếp hạng, màu series thứ 4, `fullName()` ở biểu đồ so sánh, bổ sung i18n, khung ảnh thẻ 96×64, chọn máy trực tiếp ở trang So sánh/trang máy, sắp xếp theo cột ở Bảng gọn, tải PNG từ Bảng xếp hạng và đồng bộ `data/kho-snapshot.js` 47/51 ảnh máy.
+  - Cải thiện UX cho member (PR #18, đã merge): thu gọn cột trái Bảng xếp hạng (42 → 31 dòng) kèm thanh chuyển series `.lb-series` và tự ẩn bài 0 máy / tự chọn bài có điểm cho cả 9/9 hãng; thêm tab lọc `Màn hình` (19 máy) & `Pin` (22 máy); thêm 2 ô lọc nhanh dòng chip CPU (`cpuGroupOf`) & GPU (`gpuGroupOf`) đồng bộ 4 chiều + URL hash (`cpu=...`, `gpu=...`) + nút `Xoá lọc`; đủ 148/148 key cho 6 ngôn ngữ.
   - Đã deploy thử nghiệm trên GitHub Pages (`https://pnghuy.github.io/PC-data-Manager/`) qua workflow `.github/workflows/deploy-pages.yml`
-- **PR đang mở:** nhánh `ux-group2-leaderboard-tabs-chips` (thu gọn cột chọn bài test ở Bảng xếp hạng kèm thanh chuyển series & tự chọn bài có dữ liệu, thêm tab lọc Màn hình/Pin trên trang chủ, thêm bộ lọc nhanh dòng chip CPU/GPU + nút Xoá lọc).
+- **PR đang mở:** không có.
 - **Chưa làm:**
   - Ảnh của 4 máy: Dell XPS 14, Razer Blade 16, Strix SCAR 18 2025, ThinkPad T14 Gen 7 (chờ anh gửi)
   - Link bài review (`review_url`) của một số máy trong `laptops.json`
   - Gắn tên miền riêng sau khi hoàn thiện ảnh máy
+  - Hướng nâng cấp giao diện "Interactive Tech Lab" (chưa đưa vào code, đang chờ anh chọn hạng mục từ bản mockup thử nghiệm)
 
 ## Dữ liệu ở tinhte-charts (Claude làm, Antigravity nên biết)
 
@@ -33,7 +36,7 @@ Luật chung của repo xem ở `AGENTS.md`.
 - **Ảnh máy (`image_url`), tinhte-charts PR #15 (merged 2026-12-23):** Claude đã điền 47/51 máy, lấy từ bài trên Tinh tế. **Antigravity đừng làm lại việc này.**
   - Link trỏ thẳng tới host ảnh của Tinh tế: `photo2.tinhte.vn` (ảnh 2021–2022 tự chuyển sang `sb.tinhte.vn`), `tinhte2.tinhte.vn`, `storage-tinhte.vncdn.vn`. Nếu sau này thêm CSP hoặc proxy ảnh thì phải cho phép đủ các host này.
   - Dùng ảnh máy cùng vỏ: Zenbook S 14 (Core Ultra X7), Zenbook 14 (8840U), Zenbook 14 (125H). 5 máy Acer Nitro ProPanel dùng chung một ảnh.
-  - Ảnh gốc rộng khoảng 2048px. Thẻ máy cắt vuông bằng `object-fit: cover`, nên chọn ảnh có máy nằm giữa khung.
+  - Ảnh gốc rộng khoảng 2048px. Thẻ máy cắt vuông bằng `object-fit: cover`, nên chọn ảnh có máy nằm giữa khung (PR #17 đã chỉnh `.card-thumb` sang ngang 96×64px tỉ lệ 3:2 có viền mảnh 1px để ít cắt hụt cạnh laptop).
 - Báo cáo chi tiết và các số còn chờ xác nhận nằm ở thư mục dự án của Claude: `laptop-lab/dien-diem-bai-pnghuy-2024-2026.md`, `laptop-lab/dien-diem-bai-bk9sw-2020-2024.md`.
 
 ## Việc tiếp theo (theo thứ tự)
@@ -43,6 +46,10 @@ Luật chung của repo xem ở `AGENTS.md`.
    - Sau khi giao diện, logo và ảnh máy đã chỉn chu, gắn tên miền riêng (Cloudflare Pages hoặc GitHub Pages, xem mục 5 `README.md`).
 3. **(Chờ dữ liệu) Geekbench cắm sạc và chạy pin**
    - Chỉ làm khi `kho.json` có điểm đo lúc chạy pin, ví dụ thêm id bài test `geekbench-7-battery` ở Chart Studio.
+4. **(Chờ anh chốt) Nâng cấp ấn tượng trang đầu ("Interactive Tech Lab")**
+   - Anh muốn web xem thông số hiện đại và ấn tượng hơn khi mới mở (hợp chất Mạng xã hội Khoa học & Công nghệ của Tinh tế, không quá khô như bảng tính).
+   - Antigravity đã dựng bản mockup tương tác thử nghiệm (chưa đụng code repo) gồm 4 phần chạy trên 51 máy & 47 ảnh thật: (1) Bản đồ hiệu năng 2 trục tương tác + Spotlight máy vừa đo + 3 Kỷ lục #1 Phòng Lab; (2) Thư viện ảnh ngang 16:10 tràn khung trên; (3) Đấu tay đôi 1v1 dạng Tug-of-War + xuất PNG dán vào bình luận Tinh tế; (4) Trang máy Editorial ảnh lớn.
+   - Chờ anh chốt phần nào ưng ý rồi mới tách từng PR đưa vào `main`.
 
 ## Việc đang làm dở
 
@@ -111,7 +118,8 @@ Muốn làm việc khác thì thay nửa sau của câu bằng việc cụ thể
 | 2026-11-27 | Claude | Làm mới giao diện kiểu bảng số liệu: bảng xếp hạng mặc định, dải phân bố ở trang máy, bảng điểm ma trận ở trang so sánh |
 | 2026-11-27 | Claude | tinhte-charts PR #8: điền điểm từ bài review của pnghuy và bk9sw, thêm bài test `cinebench-r20`/`cinebench-r15`, trường `notes` |
 | 2026-12-23 | Claude | tinhte-charts PR #14: MSI GE66 Raider, GP66 Leopard, pin Precision 5750; thêm R20/R15 vào nhóm Cinebench trong app; cập nhật HANDOFF cho Antigravity |
-| 2026-12-23 | Antigravity | Sửa phân loại UL Procyon AI Text Generation về nhóm AI cục bộ (`js/schema.js`) và đồng bộ `data/kho-snapshot.js` (78 thiết bị / 51 thẻ máy) |
+| 2026-12-23 | Antigravity | PR #15: sửa phân loại UL Procyon AI Text Generation về nhóm AI cục bộ (`js/schema.js`) và đồng bộ `data/kho-snapshot.js` (78 thiết bị / 51 thẻ máy) |
 | 2026-12-23 | Claude | tinhte-charts PR #15: thêm ảnh cho 47 máy từ bài trên Tinh tế; cập nhật HANDOFF cho Antigravity |
 | 2026-12-23 | Antigravity | PR #17: sửa nhãn Màn hình/Pin ở Bảng xếp hạng, thêm màu series thứ 4, sửa `fullName()` trên biểu đồ so sánh, bổ sung i18n (gồm 5 key PR #13 còn thiếu ở `zh`/`ja`/`ko`/`es`), khung ảnh thẻ 96×64, chọn máy trực tiếp trang So sánh & so sánh nhanh trang máy, sắp xếp cột Bảng gọn, tải PNG Bảng xếp hạng, đồng bộ `data/kho-snapshot.js` (47/51 ảnh) |
-| 2026-12-23 | Antigravity | Nhóm 2 UX: thu gọn cột trái Bảng xếp hạng (42 → 31 dòng, tab chuyển series, tự chọn bài có điểm cho cả 9/9 hãng), thêm tab lọc Màn hình (19) & Pin (22), bộ lọc nhanh dòng chip CPU/GPU đồng bộ 4 chiều + nút Xoá lọc |
+| 2026-12-23 | Antigravity | PR #18: Nhóm 2 UX — thu gọn cột trái Bảng xếp hạng (42 → 31 dòng, tab chuyển series, tự chọn bài có điểm cho cả 9/9 hãng), thêm tab lọc Màn hình (19) & Pin (22), bộ lọc nhanh dòng chip CPU/GPU đồng bộ 4 chiều + nút Xoá lọc |
+| 2026-12-23 | Antigravity | Cập nhật HANDOFF.md cho Claude sau khi merge PR #18 và ghi nhận bối cảnh mockup Interactive Tech Lab |
