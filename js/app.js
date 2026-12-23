@@ -34,7 +34,7 @@
 
   // Bài test cùng họ gộp thành một khung có tab (vd Cinebench 2026 / 2024 / R23)
   const FAMILIES = [
-    { id: 'cinebench', label: 'Cinebench', tests: ['cinebench-2026', 'cinebench-2024', 'cinebench-r23'] },
+    { id: 'cinebench', label: 'Cinebench', tests: ['cinebench-2026', 'cinebench-2024', 'cinebench-r23', 'cinebench-r20', 'cinebench-r15'] },
     { id: 'geekbench', label: 'Geekbench', tests: ['geekbench-7', 'geekbench-6'] },
     { id: 'time-spy', label: '3DMark Time Spy', tests: ['3dmark-time-spy', '3dmark-time-spy-extreme'] },
     { id: 'fire-strike', label: '3DMark Fire Strike', tests: ['3dmark-fire-strike', '3dmark-fire-strike-extreme', '3dmark-fire-strike-ultra'] },
