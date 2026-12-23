@@ -16,7 +16,7 @@ Luật chung của repo xem ở `AGENTS.md`.
   - So sánh 2–4 máy (`#/so-sanh`), tab Cinebench/Geekbench/3DMark, tải biểu đồ về PNG
   - Giao diện kiểu bảng số liệu (PR #13, đã merge): trang chủ mặc định là bảng xếp hạng với cột chọn bài test bên trái; trang máy có số lớn + dải phân bố; trang so sánh có "Bảng điểm" dạng ma trận. Góc vuông, kẻ mảnh, số font IBM Plex Mono, bỏ pill/bóng/emoji. Tên máy hiện kèm hãng qua `fullName()` trong `js/app.js`.
   - Đã deploy thử nghiệm trên GitHub Pages (`https://pnghuy.github.io/PC-data-Manager/`) qua workflow `.github/workflows/deploy-pages.yml`
-- **PR đang mở:** bên tinhte-charts có PR #15 (ảnh máy, xem mục Dữ liệu bên dưới).
+- **PR đang mở:** không có.
 - **Chưa làm:**
   - Ảnh của 4 máy: Dell XPS 14, Razer Blade 16, Strix SCAR 18 2025, ThinkPad T14 Gen 7 (chờ anh gửi)
   - Link bài review (`review_url`) của một số máy trong `laptops.json`
@@ -29,7 +29,7 @@ Luật chung của repo xem ở `AGENTS.md`.
 - **Trường mới `notes` trong `laptops.json`:** ghi nguồn khi có điểm tham khảo (vd GB6 đa nhân của Zephyrus DUO/G16, Razer Blade 16, TUF A14 2025 lấy từ XDA/Tom's Guide/Notebookcheck vì số cũ nhập nhầm từ PCMark 10) và lý do chọn số. App đã hiện `notes` ở mục Ghi chú trang máy.
 - **Id cũ giữ nguyên dù tên chip đã sửa:** `zenbook-duo-2026-ultra-9-386h-laptop` thực ra là Core Ultra X9 388H; `tuf-a14-ryzen-7-350-radeon-8060s-laptop` là TUF Gaming A14 2025, Ryzen AI 7 350 + RTX 5060. Đừng suy cấu hình từ id.
 - **tinhte-charts PR #14 (merged 2026-12-23):** thêm MSI GE66 Raider, MSI GP66 Leopard (bk9sw), pin Dell Precision 5750 = 97 Wh.
-- **Ảnh máy (`image_url`), tinhte-charts PR #15 (đang mở):** Claude đã điền 47/51 máy, lấy từ bài trên Tinh tế. **Antigravity đừng làm lại việc này.**
+- **Ảnh máy (`image_url`), tinhte-charts PR #15 (merged 2026-12-23):** Claude đã điền 47/51 máy, lấy từ bài trên Tinh tế. **Antigravity đừng làm lại việc này.**
   - Link trỏ thẳng tới host ảnh của Tinh tế: `photo2.tinhte.vn` (ảnh 2021–2022 tự chuyển sang `sb.tinhte.vn`), `tinhte2.tinhte.vn`, `storage-tinhte.vncdn.vn`. Nếu sau này thêm CSP hoặc proxy ảnh thì phải cho phép đủ các host này.
   - Dùng ảnh máy cùng vỏ: Zenbook S 14 (Core Ultra X7), Zenbook 14 (8840U), Zenbook 14 (125H). 5 máy Acer Nitro ProPanel dùng chung một ảnh.
   - Ảnh gốc rộng khoảng 2048px. Thẻ máy cắt vuông bằng `object-fit: cover`, nên chọn ảnh có máy nằm giữa khung.
