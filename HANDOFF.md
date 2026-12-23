@@ -24,7 +24,7 @@ Luật chung của repo xem ở `AGENTS.md`.
   - Ảnh của 4 máy: Dell XPS 14, Razer Blade 16, Strix SCAR 18 2025, ThinkPad T14 Gen 7 (chờ anh gửi)
   - Link bài review (`review_url`) của một số máy trong `laptops.json`
   - Gắn tên miền riêng sau khi hoàn thiện ảnh máy
-  - Hướng nâng cấp giao diện "Interactive Tech Lab" (chưa đưa vào code, đang chờ anh chọn hạng mục từ bản mockup thử nghiệm)
+  - Hướng nâng cấp giao diện "Interactive Tech Lab" (đã đưa file mockup tham khảo lên `docs/mockup-interactive-tech-lab.html`, chưa đưa vào code app, đang chờ anh chọn hạng mục)
 
 ## Dữ liệu ở tinhte-charts (Claude làm, Antigravity nên biết)
 
@@ -48,7 +48,8 @@ Luật chung của repo xem ở `AGENTS.md`.
    - Chỉ làm khi `kho.json` có điểm đo lúc chạy pin, ví dụ thêm id bài test `geekbench-7-battery` ở Chart Studio.
 4. **(Chờ anh chốt) Nâng cấp ấn tượng trang đầu ("Interactive Tech Lab")**
    - Anh muốn web xem thông số hiện đại và ấn tượng hơn khi mới mở (hợp chất Mạng xã hội Khoa học & Công nghệ của Tinh tế, không quá khô như bảng tính).
-   - Antigravity đã dựng bản mockup tương tác thử nghiệm (chưa đụng code repo) gồm 4 phần chạy trên 51 máy & 47 ảnh thật: (1) Bản đồ hiệu năng 2 trục tương tác + Spotlight máy vừa đo + 3 Kỷ lục #1 Phòng Lab; (2) Thư viện ảnh ngang 16:10 tràn khung trên; (3) Đấu tay đôi 1v1 dạng Tug-of-War + xuất PNG dán vào bình luận Tinh tế; (4) Trang máy Editorial ảnh lớn.
+   - File mockup tham khảo đã được đưa lên repo tại `docs/mockup-interactive-tech-lab.html` (file HTML thuần tĩnh, mở trực tiếp trên trình duyệt hoặc đọc mã nguồn đều được, chạy trên 51 máy & 47 ảnh thật) gồm 4 phần: (1) Bản đồ hiệu năng 2 trục tương tác + Spotlight máy vừa đo + 3 Kỷ lục #1 Phòng Lab; (2) Thư viện ảnh ngang 16:10 tràn khung trên; (3) Đấu tay đôi 1v1 dạng Tug-of-War + xuất PNG dán vào bình luận Tinh tế; (4) Trang máy Editorial ảnh lớn.
+   - Lưu ý: `scripts/build.mjs` chỉ đóng gói `index.html`, `assets`, `js`, `data` nên thư mục `docs/` không bị đưa vào `dist/` hay bản live GitHub Pages; có thể xoá sau khi nâng cấp giao diện xong.
    - Chờ anh chốt phần nào ưng ý rồi mới tách từng PR đưa vào `main`.
 
 ## Việc đang làm dở
@@ -123,3 +124,4 @@ Muốn làm việc khác thì thay nửa sau của câu bằng việc cụ thể
 | 2026-12-23 | Antigravity | PR #17: sửa nhãn Màn hình/Pin ở Bảng xếp hạng, thêm màu series thứ 4, sửa `fullName()` trên biểu đồ so sánh, bổ sung i18n (gồm 5 key PR #13 còn thiếu ở `zh`/`ja`/`ko`/`es`), khung ảnh thẻ 96×64, chọn máy trực tiếp trang So sánh & so sánh nhanh trang máy, sắp xếp cột Bảng gọn, tải PNG Bảng xếp hạng, đồng bộ `data/kho-snapshot.js` (47/51 ảnh) |
 | 2026-12-23 | Antigravity | PR #18: Nhóm 2 UX — thu gọn cột trái Bảng xếp hạng (42 → 31 dòng, tab chuyển series, tự chọn bài có điểm cho cả 9/9 hãng), thêm tab lọc Màn hình (19) & Pin (22), bộ lọc nhanh dòng chip CPU/GPU đồng bộ 4 chiều + nút Xoá lọc |
 | 2026-12-23 | Antigravity | Cập nhật HANDOFF.md cho Claude sau khi merge PR #18 và ghi nhận bối cảnh mockup Interactive Tech Lab |
+| 2026-12-23 | Antigravity | Đưa bản mockup Interactive Tech Lab lên docs/mockup-interactive-tech-lab.html và cập nhật HANDOFF.md cho Claude |
