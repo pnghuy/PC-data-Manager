@@ -14,12 +14,13 @@ Dữ liệu không nằm trong repo này. App đọc hai file ở gốc repo **`
 | File | Nội dung | Ai sửa |
 |---|---|---|
 | `kho.json` | Kho máy và điểm: `devices{id:{name,cpu,gpu,type,measured,chipOnly?,scores{testId:[...]}}}` | Chart Studio (hoặc PR vào tinhte-charts) |
-| `laptops.json` | Thông tin thêm theo id máy: `test_date`, `review_url`, `image_url`, `ram`, `display{}`, `battery{}`, `price`, `hidden`, `show` | PR vào tinhte-charts |
+| `laptops.json` | Thông tin thêm theo id máy: `test_date`, `review_url`, `image_url`, `ram`, `display{}`, `battery{}`, `price`, `hidden`, `show`, `ref_scores[]` | PR vào tinhte-charts |
 
 - Thứ tự tải: raw.githubusercontent → jsDelivr → bộ đệm trình duyệt → `data/kho-snapshot.js` (cập nhật bằng `npm run sync-data`).
 - Id bài test phải trùng với `TESTS` của Chart Studio, khai báo trong `js/schema.js` (`LAB.TESTS`). Thêm bài mới ở Chart Studio thì thêm vào đây cùng id.
 - Máy có thẻ riêng: `measured: true`, loại laptop/desktop, không phải `chipOnly`. Có thể chỉnh bằng `show`/`hidden` trong `laptops.json`.
 - Số không do Tinh tế đo (`measured: false`) luôn ghi nhãn "tham khảo" và không được tính vào thứ hạng hay "Tốt nhất".
+- Máy tự đo nhưng có vài điểm lấy từ nguồn ngoài thì ghi `"ref_scores": ["geekbench-6.da-nhan"]` trong `laptops.json`. `js/data.js` đưa điểm đó vào `l.vRef` thay vì `l.v`, nên tự động không vào xếp hạng.
 
 ## Luật bắt buộc
 1. **Không bịa, không làm tròn hay chỉnh điểm.** Chỉ hiện số có trong `kho.json`/`laptops.json`. Thiếu số thì để trống hoặc ghi "Chưa có số".
@@ -30,12 +31,13 @@ Dữ liệu không nằm trong repo này. App đọc hai file ở gốc repo **`
 
 ## Cấu trúc code
 ```
-index.html            khung trang, nạp script theo thứ tự config → schema → snapshot → data → export → app
+index.html            khung trang, nạp script theo thứ tự config → schema → snapshot → data → export → i18n → lab-map → app
 assets/style.css      giao diện sáng/tối, màu Tinh tế (#0088cc, xanh lá #5aaf33)
 js/config.js          repo/nhánh/tên file dữ liệu
 js/schema.js          LAB.TESTS (id bài test), nhóm hiển thị, thông số màn hình/pin
 js/data.js            tải kho.json + laptops.json, dựng danh sách máy, biểu đồ, thứ hạng
 js/export.js          xuất một biểu đồ ra PNG bằng canvas
+js/lab-map.js         đầu trang chủ: bản đồ hiệu năng, máy mới test, kỷ lục phòng Lab
 js/app.js             định tuyến (#/, #/may/<id>, #/so-sanh?m=a,b), trang chủ, trang máy, so sánh
 scripts/              sync-charts.mjs, validate-data.mjs, build.mjs, serve.mjs
 data/kho-snapshot.js  bản dự phòng dữ liệu

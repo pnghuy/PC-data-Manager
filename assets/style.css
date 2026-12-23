@@ -21,6 +21,9 @@
   --series-2: #5aaf33;
   --series-3: #f59e0b;
   --series-4: #8b5cf6;
+  --gpu-rtx50: #0768ea;
+  --gpu-dgpu: #d9660a;
+  --gpu-igpu: #1a9c78;
   --bar: #111418;
   --bar-bg: #eef0f2;
   --good: #14804a;
@@ -45,6 +48,9 @@
   --series-2: #7ccf57;
   --series-3: #f5a623;
   --series-4: #a78bfa;
+  --gpu-rtx50: #3d8bff;
+  --gpu-dgpu: #d97a2b;
+  --gpu-igpu: #22a37a;
   --bar: #c9cdd2;
   --bar-bg: #22262a;
   --good: #3ccf8e;
@@ -149,6 +155,72 @@ main.container { flex: 1; padding-top: 0; padding-bottom: 56px; }
   flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; color: var(--text);
   font: inherit; font-size: 14px; padding: 9px 0;
 }
+
+/* ---------- Trang chủ: phòng Lab (bản đồ, máy mới test, kỷ lục) ---------- */
+.lab { display: grid; grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr); gap: 32px; padding: 22px 0 26px; border-bottom: 1px solid var(--line-strong); }
+.lab[hidden] { display: none; }
+.lab h2 { margin: 0; font-size: 17px; line-height: 1.3; letter-spacing: -0.01em; }
+.lab h2 a { color: var(--text); }
+.lab dl, .lab dd { margin: 0; }
+.lab dt, .lab-sub { font-size: 12.5px; color: var(--muted); }
+.lab dd b, .lab-rec-val b, .lab-rank, .lab-legend i, .lab-grid text { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.lab dd small, .lab-rec small { font-size: 12px; color: var(--muted); }
+.lab-kicker { font-size: 12.5px; font-weight: 500; color: var(--accent-2); margin-bottom: 2px; }
+.lab-map { min-width: 0; }
+.lab-map-head { display: flex; justify-content: space-between; align-items: end; gap: 10px 20px; flex-wrap: wrap; }
+.lab-presets { display: flex; flex-wrap: wrap; border: 1px solid var(--line); }
+.lab-presets button { border: 0; background: none; color: var(--muted); font-size: 13px; font-weight: 500; padding: 6px 11px; cursor: pointer; }
+.lab-presets button:hover { color: var(--text); }
+.lab-presets button[aria-pressed='true'] { background: var(--text); color: var(--bg); }
+.lab-legend { display: flex; flex-wrap: wrap; gap: 4px 18px; margin: 12px 0 6px; font-size: 13px; color: var(--muted); }
+.lab-legend button { display: inline-flex; align-items: center; gap: 6px; border: 0; background: none; padding: 4px 0; color: var(--muted); cursor: pointer; }
+.lab-legend button:hover { color: var(--text); }
+.lab-legend button[aria-pressed='true'] { color: var(--text); font-weight: 600; }
+.lab-legend i { font-style: normal; font-size: 11.5px; color: var(--muted); font-weight: 400; }
+.lab-legend-ref { display: inline-flex; align-items: center; gap: 6px; padding: 4px 0; }
+.lab-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--k); flex-shrink: 0; }
+.lab-dot.is-ref { background: none; border: 2px solid var(--muted); }
+.k-rtx50 { --k: var(--gpu-rtx50); }
+.k-dgpu { --k: var(--gpu-dgpu); }
+.k-igpu { --k: var(--gpu-igpu); }
+.lab-plot { min-width: 0; overflow: hidden; }
+.lab-plot svg { display: block; touch-action: pan-y; }
+.lab-grid line { stroke: var(--line); }
+.lab-grid text { font-size: 11px; fill: var(--muted); }
+.lab-med line { stroke: var(--faint); stroke-dasharray: 4 4; }
+.lab-axis { font-size: 12px; font-weight: 500; fill: var(--muted); }
+.lab-pt { fill: var(--k); stroke: var(--bg); stroke-width: 2; cursor: pointer; }
+.lab-pt.is-ref { fill: var(--bg); stroke: var(--k); stroke-width: 2.5; }
+.lab-pt.off { opacity: 0.15; }
+.lab-pt.active { stroke: var(--text); }
+.lab-pt:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.lab-tag { font-size: 13px; font-weight: 600; fill: var(--text); stroke: var(--bg); stroke-width: 4px; paint-order: stroke; pointer-events: none; }
+.lab-hint { margin: 4px 0 12px; font-size: 12.5px; color: var(--muted); }
+.lab-dock { display: grid; grid-template-columns: 120px minmax(0, 1fr) auto; gap: 16px; align-items: center; min-height: 102px; padding: 12px; background: var(--bg-3); }
+.lab-dock-img { width: 120px; aspect-ratio: 16 / 10; background: var(--bar-bg); }
+.lab-dock-pic, .lab-dock-pic img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.lab-dock-name { font-size: 15px; font-weight: 600; color: var(--text); }
+.lab-dock dl { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-top: 6px; }
+.lab-dock dd b { font-size: 16px; font-weight: 600; }
+.lab-rank { font-size: 12.5px; color: var(--accent-2); margin-left: 4px; }
+.lab-dock-act { display: flex; flex-direction: column; gap: 6px; align-items: stretch; text-align: center; }
+.lab-dock-act .btn { justify-content: center; }
+.lab-aside { min-width: 0; display: flex; flex-direction: column; gap: 22px; }
+.lab-aside-only { grid-column: 1 / -1; }
+.lab-spot-img { aspect-ratio: 16 / 9; background: var(--bar-bg); margin-bottom: 12px; }
+.lab-spot-img img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.lab-spot h2 { font-size: 20px; }
+.lab-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 12px !important; }
+.lab-stats > div { display: flex; flex-direction: column; justify-content: space-between; }
+.lab-stats dd b { font-size: 20px; font-weight: 600; }
+.lab-recs h2 { padding-bottom: 8px; border-bottom: 1px solid var(--line-strong); }
+.lab-rec { display: flex; justify-content: space-between; align-items: center; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(--line); color: var(--text); }
+.lab-rec:hover { text-decoration: none; background: var(--bg-3); }
+.lab-rec-info { min-width: 0; }
+.lab-rec-info small, .lab-rec-info b, .lab-rec-n { display: block; }
+.lab-rec-info b { font-size: 14px; font-weight: 600; }
+.lab-rec-val { text-align: right; white-space: nowrap; }
+.lab-rec-val b { font-size: 18px; font-weight: 600; }
 
 /* Danh mục: tab gạch chân */
 .filter-chips {
@@ -543,13 +615,19 @@ body.has-tray { padding-bottom: 72px; }
 
 /* ---------- Điện thoại ---------- */
 @media (max-width: 860px) {
-  .lb { grid-template-columns: 1fr; gap: 0; }
+  .lab { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+  .lb { grid-template-columns: minmax(0, 1fr); gap: 0; }
   .lb-side { display: none; }
   .lb-head { flex-direction: column; align-items: stretch; }
   .lb-head-act { width: 100%; }
   .lb-head .lb-sel { display: block; flex: 1; min-width: 0; }
 }
 @media (max-width: 720px) {
+  .lab-dock { grid-template-columns: 84px minmax(0, 1fr); gap: 12px; }
+  .lab-dock-img { width: 84px; align-self: start; }
+  .lab-dock-act { grid-column: 1 / -1; flex-direction: row; align-items: center; justify-content: space-between; }
+  .lab-presets button { padding: 8px 10px; }
+  .lab-legend button { padding: 7px 0; }
   .container { padding: 0 16px; }
   .topnav { gap: 8px; font-size: 13.5px; white-space: nowrap; }
   .brand { font-size: 15px; gap: 7px; }

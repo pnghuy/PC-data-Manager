@@ -7,7 +7,7 @@ Luật chung của repo xem ở `AGENTS.md`.
 
 ## Trạng thái hiện tại
 
-- **Cập nhật lần cuối:** 2026-12-23, Antigravity
+- **Cập nhật lần cuối:** 2026-12-23, Claude
 - **`main` đang có:**
   - App đọc `kho.json` và `laptops.json` của tinhte-charts, hiện 51 máy
   - Giao diện public chuẩn màu & phong cách Tinhte.vn (`#0768ea`, mặc định Light mode, Dark mode xám than `#18191a`) + Logo Phương án A (PR #9)
@@ -19,12 +19,14 @@ Luật chung của repo xem ở `AGENTS.md`.
   - Hoàn thiện bản live (PR #17, đã merge): sửa nhãn Màn hình/Pin ở Bảng xếp hạng, màu series thứ 4, `fullName()` ở biểu đồ so sánh, bổ sung i18n, khung ảnh thẻ 96×64, chọn máy trực tiếp ở trang So sánh/trang máy, sắp xếp theo cột ở Bảng gọn, tải PNG từ Bảng xếp hạng và đồng bộ `data/kho-snapshot.js` 47/51 ảnh máy.
   - Cải thiện UX cho member (PR #18, đã merge): thu gọn cột trái Bảng xếp hạng (42 → 31 dòng) kèm thanh chuyển series `.lb-series` và tự ẩn bài 0 máy / tự chọn bài có điểm cho cả 9/9 hãng; thêm tab lọc `Màn hình` (19 máy) & `Pin` (22 máy); thêm 2 ô lọc nhanh dòng chip CPU (`cpuGroupOf`) & GPU (`gpuGroupOf`) đồng bộ 4 chiều + URL hash (`cpu=...`, `gpu=...`) + nút `Xoá lọc`; đủ 148/148 key cho 6 ngôn ngữ.
   - Đã deploy thử nghiệm trên GitHub Pages (`https://pnghuy.github.io/PC-data-Manager/`) qua workflow `.github/workflows/deploy-pages.yml`
-- **PR đang mở:** không có.
+- **PR đang mở:**
+  - `ban-do-lab-trang-dau` (Claude): phần 1 Interactive Tech Lab, file mới `js/lab-map.js`; sửa lỗi trang chủ cuộn ngang trên điện thoại
+  - tinhte-charts `ref-scores-gb6` (Claude): đánh dấu GB6 đa nhân tham khảo của 4 máy bằng trường mới `ref_scores`. `data/kho-snapshot.js` ở nhánh trên đã gồm trường này
 - **Chưa làm:**
   - Ảnh của 4 máy: Dell XPS 14, Razer Blade 16, Strix SCAR 18 2025, ThinkPad T14 Gen 7 (chờ anh gửi)
   - Link bài review (`review_url`) của một số máy trong `laptops.json`
   - Gắn tên miền riêng sau khi hoàn thiện ảnh máy
-  - Hướng nâng cấp giao diện "Interactive Tech Lab" (đã đưa file mockup tham khảo lên `docs/mockup-interactive-tech-lab.html`, chưa đưa vào code app, đang chờ anh chọn hạng mục)
+  - Phần 2 đến 4 của giao diện "Interactive Tech Lab" (xem mục 4 "Việc tiếp theo")
 
 ## Dữ liệu ở tinhte-charts (Claude làm, Antigravity nên biết)
 
@@ -46,15 +48,17 @@ Luật chung của repo xem ở `AGENTS.md`.
    - Sau khi giao diện, logo và ảnh máy đã chỉn chu, gắn tên miền riêng (Cloudflare Pages hoặc GitHub Pages, xem mục 5 `README.md`).
 3. **(Chờ dữ liệu) Geekbench cắm sạc và chạy pin**
    - Chỉ làm khi `kho.json` có điểm đo lúc chạy pin, ví dụ thêm id bài test `geekbench-7-battery` ở Chart Studio.
-4. **(Chờ anh chốt) Nâng cấp ấn tượng trang đầu ("Interactive Tech Lab")**
-   - Anh muốn web xem thông số hiện đại và ấn tượng hơn khi mới mở (hợp chất Mạng xã hội Khoa học & Công nghệ của Tinh tế, không quá khô như bảng tính).
-   - File mockup tham khảo đã được đưa lên repo tại `docs/mockup-interactive-tech-lab.html` (file HTML thuần tĩnh, mở trực tiếp trên trình duyệt hoặc đọc mã nguồn đều được, chạy trên 51 máy & 47 ảnh thật) gồm 4 phần: (1) Bản đồ hiệu năng 2 trục tương tác + Spotlight máy vừa đo + 3 Kỷ lục #1 Phòng Lab; (2) Thư viện ảnh ngang 16:10 tràn khung trên; (3) Đấu tay đôi 1v1 dạng Tug-of-War + xuất PNG dán vào bình luận Tinh tế; (4) Trang máy Editorial ảnh lớn.
-   - Lưu ý: `scripts/build.mjs` chỉ đóng gói `index.html`, `assets`, `js`, `data` nên thư mục `docs/` không bị đưa vào `dist/` hay bản live GitHub Pages; có thể xoá sau khi nâng cấp giao diện xong.
-   - Chờ anh chốt phần nào ưng ý rồi mới tách từng PR đưa vào `main`.
+4. **Nâng cấp giao diện "Interactive Tech Lab"** (anh chốt làm cả 4 phần ngày 2026-12-23, lần lượt, mỗi phần một PR). **Claude đang làm, Antigravity đừng làm trùng.**
+   - [x] Phần 1: bản đồ hiệu năng + máy vừa test + kỷ lục ở trang đầu (nhánh `ban-do-lab-trang-dau`, chờ anh merge)
+   - [ ] Phần 2: thư viện ảnh ngang 16:10
+   - [ ] Phần 3: đấu tay đôi 1v1 + xuất PNG
+   - [ ] Phần 4: trang máy ảnh lớn
+   - Mockup tham khảo: `docs/mockup-interactive-tech-lab.html` (không vào `dist/`, xoá sau khi xong cả 4 phần). Viết lại bằng CSS sẵn có, không dùng Tailwind.
+   - Khác mockup ở phần 1: chỉ 3 màu GPU để người mù màu phân biệt được, chấm rỗng là máy có điểm tham khảo, bỏ khối "Top 6" vì trùng bảng xếp hạng ngay dưới.
 
 ## Việc đang làm dở
 
-- Không có.
+- Claude: phần 2 của mục 4 ở trên, làm sau khi phần 1 được merge.
 
 ---
 
@@ -125,3 +129,4 @@ Muốn làm việc khác thì thay nửa sau của câu bằng việc cụ thể
 | 2026-12-23 | Antigravity | PR #18: Nhóm 2 UX — thu gọn cột trái Bảng xếp hạng (42 → 31 dòng, tab chuyển series, tự chọn bài có điểm cho cả 9/9 hãng), thêm tab lọc Màn hình (19) & Pin (22), bộ lọc nhanh dòng chip CPU/GPU đồng bộ 4 chiều + nút Xoá lọc |
 | 2026-12-23 | Antigravity | Cập nhật HANDOFF.md cho Claude sau khi merge PR #18 và ghi nhận bối cảnh mockup Interactive Tech Lab |
 | 2026-12-23 | Antigravity | Đưa bản mockup Interactive Tech Lab lên docs/mockup-interactive-tech-lab.html và cập nhật HANDOFF.md cho Claude |
+| 2026-12-23 | Claude | Interactive Tech Lab phần 1: bản đồ hiệu năng, máy vừa test, kỷ lục ở trang đầu; thêm `ref_scores` (tinhte-charts) để điểm tham khảo của máy tự đo không vào xếp hạng; sửa cuộn ngang trên điện thoại |
