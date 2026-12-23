@@ -9,6 +9,20 @@
   const U = LAB.util;
   const esc = U.esc;
   const t = LAB.i18n ? LAB.i18n.t : (k) => k;
+  const topt = LAB.i18n && LAB.i18n.opt ? LAB.i18n.opt : (k, fb) => fb;
+  const tUnit = (u) => (u === 'điểm' ? t('unitPts') : u === 'phút' ? t('unitMin') : u || '');
+  const tSeries = (key, fb) => (key === 'don-nhan' ? t('serSingle') : key === 'da-nhan' ? t('serMulti') : fb);
+  const tSpec = (m) => (m ? topt('m_' + m.key, m.label) : '');
+  const tSecTitle = (sec) => (sec.id === 'display' ? t('catDisplay') : sec.id === 'battery' ? t('catBattery') : sec.title);
+  const tGrpTitle = (title) => (title === 'Thông số' ? t('grpSpecs') : title === 'Kết quả đo' ? t('grpMeasured') : title === 'Thời lượng sử dụng' ? t('grpUsage') : title);
+  const metricFullLabel = (m) => {
+    if (!m) return '';
+    if (m.dynamic) {
+      return m.seriesKey && m.seriesKey !== 'score' ? m.testTitle + ' – ' + tSeries(m.seriesKey, m.label) : m.testTitle || m.label;
+    }
+    const prefix = m.category === 'display' ? t('catDisplay') + ' – ' : m.category === 'battery' ? t('catBattery') + ' – ' : '';
+    return prefix + tSpec(m);
+  };
   const app = document.getElementById('app');
 
   let DB = null;
@@ -46,7 +60,7 @@
   let RENDERED = [];
 
   // Màu theo nhận diện Tinh tế (xanh dương, xanh lá) như chart trong bài viết
-  const SERIES_COLORS = ['var(--series-1)', 'var(--series-2)', 'var(--series-3)'];
+  const SERIES_COLORS = ['var(--series-1)', 'var(--series-2)', 'var(--series-3)', 'var(--series-4)'];
 
   // Chưa có ảnh máy thì không chừa ô trống
   function thumb(l, cls) {
@@ -159,12 +173,12 @@
         const rk = LAB.rankOf(DB, metricKey, val);
         metricBox =
           '<div class="card-metric">' +
-          '<b>' + esc(U.fmtNumber(val, mm.decimals)) + (mm.unit ? ' <small>' + esc(mm.unit) + '</small>' : '') + '</b>' +
-          '<small>' + esc(mm.fullLabel || mm.label || '') + '</small>' +
+          '<b>' + esc(U.fmtNumber(val, mm.decimals)) + (mm.unit ? ' <small>' + esc(tUnit(mm.unit)) + '</small>' : '') + '</b>' +
+          '<small>' + esc(metricFullLabel(mm)) + '</small>' +
           (rk ? '<small class="card-rank">#' + rk.rank + '/' + rk.total + '</small>' : '') +
           '</div>';
       } else {
-        metricBox = '<div class="card-metric"><b class="muted">—</b><small>' + esc(mm.fullLabel || '') + '</small></div>';
+        metricBox = '<div class="card-metric"><b class="muted">—</b><small>' + esc(metricFullLabel(mm)) + '</small></div>';
       }
     }
 
@@ -182,7 +196,8 @@
       const hl = ch.items.find((i) => i.highlight);
       const mainIdx = ch.series.length - 1;
       if (hl && hl.values[mainIdx] != null) {
-        const valStr = U.fmtNumber(hl.values[mainIdx], ch.decimals) + (ch.unit ? ' ' + ch.unit : '');
+        const unitStr = tUnit(ch.unit || '');
+        const valStr = U.fmtNumber(hl.values[mainIdx], ch.decimals) + (unitStr ? ' ' + unitStr : '');
         const refSuffix = ch.ref && l.measured ? ' <small>(' + esc(t('refShort')) + ')</small>' : '';
         benchPills.push('<div class="bench-row"><span>' + esc(ch.title) + refSuffix + '</span><b>' + esc(valStr) + '</b></div>');
       }
@@ -444,7 +459,13 @@
       { id: 'name', label: t('sortName') },
       { id: 'tests', label: t('sortTests') },
     ];
-    const metricSorts = (DB.sorts || []).filter((s) => state.category === 'all' || s.category === state.category);
+    const metricSorts = (DB.sorts || [])
+      .filter((s) => state.category === 'all' || s.category === state.category)
+      .map((s) => {
+        const m = DB.metrics[s.id.slice(2)];
+        if (!m) return s;
+        return { id: s.id, label: metricFullLabel(m) + (m.lowerBetter ? ' (' + t('lowerBetter') + ')' : ''), category: s.category };
+      });
     const all = baseSorts.concat(metricSorts);
     if (!all.some((s) => s.id === state.sort)) state.sort = 'newest';
     return all
@@ -498,8 +519,8 @@
     const shortTitle = (k) => {
       const m = DB.metrics[k];
       if (!m) return k;
-      const base = m.testTitle ? m.testTitle.replace('Cinebench ', 'CB ').replace('3DMark ', '') : m.label;
-      return m.seriesKey && m.seriesKey !== 'score' ? base + ' (' + m.label + ')' : base;
+      const base = m.testTitle ? m.testTitle.replace('Cinebench ', 'CB ').replace('3DMark ', '') : tSpec(m);
+      return m.seriesKey && m.seriesKey !== 'score' ? base + ' (' + tSeries(m.seriesKey, m.label) + ')' : base;
     };
     const rows = list
       .map((l) => {
@@ -524,22 +545,32 @@
         );
       })
       .join('');
+    const nameActive = state.sort === 'name';
     return (
       '<div class="ctbl-wrap"><table class="ctbl">' +
       '<thead><tr>' +
-      '<th>' + esc(t('colLaptop')) + '</th><th>' + esc(t('colHw')) + '</th>' +
-      cols.map((k) => '<th class="num">' + esc(shortTitle(k)) + '</th>').join('') +
+      '<th><button type="button" class="th-sort' + (nameActive ? ' active' : '') + '" data-sort="name">' + esc(t('colLaptop')) + (nameActive ? ' ↓' : '') + '</button></th>' +
+      '<th>' + esc(t('colHw')) + '</th>' +
+      cols
+        .map((k) => {
+          const active = state.sort === 'm:' + k;
+          return '<th class="num"><button type="button" class="th-sort' + (active ? ' active' : '') + '" data-sort="m:' + esc(k) + '">' + esc(shortTitle(k)) + (active ? ' ↓' : '') + '</button></th>';
+        })
+        .join('') +
       '<th></th></tr></thead>' +
       '<tbody>' + rows + '</tbody></table></div>'
     );
   }
 
+  let LAST_RANK = null;
+
   function renderRankView(list) {
+    LAST_RANK = null;
     // Lấy tất cả bài test có ít nhất 1 máy Tinh tế đo (để cả danh mục ít máy như AI cục bộ vẫn hiện đúng)
     const allMetrics = Object.values(DB.metrics)
       .filter((m) => !m.noRank && m.type !== 'text' && DB.stats[m.key] && DB.stats[m.key].values.length >= 1)
-      .sort((a, b) => LAB.SECTION_ORDER.indexOf(a.category) - LAB.SECTION_ORDER.indexOf(b.category) || (a.fullLabel || '').localeCompare(b.fullLabel || '', 'vi'))
-      .map((m) => ({ key: m.key, label: m.fullLabel + (m.lowerBetter ? ' (' + t('lowerBetter') + ')' : ''), category: m.category }));
+      .sort((a, b) => LAB.SECTION_ORDER.indexOf(a.category) - LAB.SECTION_ORDER.indexOf(b.category) || metricFullLabel(a).localeCompare(metricFullLabel(b), 'vi'))
+      .map((m) => ({ key: m.key, label: metricFullLabel(m) + (m.lowerBetter ? ' (' + t('lowerBetter') + ')' : ''), category: m.category }));
 
     const pool = allMetrics.filter((s) => state.category === 'all' || s.category === state.category);
     if (!pool.length) {
@@ -555,12 +586,39 @@
 
     const meta = DB.metrics[activeKey] || {};
     const lower = !!meta.lowerBetter;
+    const titleText = metricFullLabel(meta) || activeKey;
+    const unitText = tUnit(meta.unit || '');
     const ranked = list
       .filter((l) => l.measured && l.v[activeKey] != null)
       .sort((a, b) => (lower ? a.v[activeKey] - b.v[activeKey] : b.v[activeKey] - a.v[activeKey]));
 
+    if (ranked.length) {
+      LAST_RANK = {
+        label: titleText,
+        chart: {
+          title: titleText,
+          subtitle: (lower ? t('lowerBetterDesc') : t('higherBetterDesc')) + ' · ' + t('rankMeasured', { n: ranked.length }),
+          unit: unitText,
+          lowerBetter: lower,
+          series: [{ label: '' }],
+        },
+        items: ranked.map((l, idx) => {
+          const sub = meta.category === 'gpu' || meta.category === 'games' ? l.raw.gpu : meta.category === 'cpu' ? l.raw.cpu : [l.raw.cpu, l.raw.gpu].filter(Boolean).join(' · ');
+          return { name: dispName(l), sub, values: [l.v[activeKey]], highlight: idx === 0, ref: false };
+        }),
+      };
+    }
+
     // Cột trái: danh sách bài test theo nhóm (điện thoại dùng ô chọn)
-    const catTitles = { cpu: t('catCpu'), gpu: t('catGpu'), games: t('catGames'), ai: t('catAi'), system: t('catSystem') };
+    const catTitles = {
+      cpu: t('catCpu'),
+      gpu: t('catGpu'),
+      games: t('catGames'),
+      ai: t('catAi'),
+      system: t('catSystem'),
+      display: t('catDisplay'),
+      battery: t('catBattery'),
+    };
     const countOf = (k) => list.filter((l) => l.measured && l.v[k] != null).length;
     let lastCat = '';
     const side = pool
@@ -576,11 +634,17 @@
       .map((s) => '<option value="' + esc(s.key) + '"' + (s.key === activeKey ? ' selected' : '') + '>' + esc(s.label) + '</option>')
       .join('');
 
+    const dlBtn = ranked.length
+      ? '<button type="button" class="chart-dl" id="rankDlBtn" title="' + esc(t('dlImgTip')) + '">' +
+        '<svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><path d="M10 3v10m0 0-4-4m4 4 4-4M3 15v2h14v-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+        '<span>' + esc(t('dlImg')) + '</span></button>'
+      : '';
+
     const head =
       '<div class="lb-head">' +
-      '<div><h2>' + esc(meta.fullLabel || activeKey) + '</h2>' +
+      '<div><h2>' + esc(titleText) + '</h2>' +
       '<div class="lb-desc">' + esc(lower ? t('lowerBetterDesc') : t('higherBetterDesc')) + '. ' + esc(t('rankMeasured', { n: ranked.length })) + '.</div></div>' +
-      '<select class="lb-sel" id="rankMetricSel" aria-label="' + esc(t('rankSelectAria')) + '">' + optsHtml + '</select>' +
+      '<div class="lb-head-act"><select class="lb-sel" id="rankMetricSel" aria-label="' + esc(t('rankSelectAria')) + '">' + optsHtml + '</select>' + dlBtn + '</div>' +
       '</div>';
 
     let body;
@@ -605,7 +669,7 @@
               (sub ? '<div class="lb-sub">' + esc(sub) + '</div>' : '') +
               '</div>' +
               '<div class="lb-bar"><span style="width:' + w + '%"></span></div>' +
-              '<div class="lb-val">' + esc(U.fmtNumber(v, meta.decimals)) + (meta.unit ? ' <small>' + esc(meta.unit) + '</small>' : '') + '</div>' +
+              '<div class="lb-val">' + esc(U.fmtNumber(v, meta.decimals)) + (unitText ? ' <small>' + esc(unitText) + '</small>' : '') + '</div>' +
               '<div class="lb-act">' + cmpButton(l.id, 'cmp-toggle') + '</div>' +
               '</div>'
             );
@@ -648,6 +712,21 @@
       const sel = document.getElementById('rankMetricSel');
       if (sel) sel.onchange = () => pickMetric(sel.value);
       results.querySelectorAll('[data-rm]').forEach((b) => { b.onclick = () => pickMetric(b.dataset.rm); });
+      const dlBtn = document.getElementById('rankDlBtn');
+      if (dlBtn && LAST_RANK) {
+        dlBtn.onclick = () => {
+          const lbl = dlBtn.querySelector('span');
+          if (lbl) lbl.textContent = t('dlCreating');
+          const footer = DB.index.commitDate ? t('sourceUpdated', { d: U.fmtDate(U.parseDate(DB.index.commitDate)) }) : '';
+          LAB.exportChartPNG(LAST_RANK.chart, LAST_RANK.items, {
+            footer,
+            filename: 'tinhte-xep-hang-' + U.slugify(LAST_RANK.label),
+            refLabel: t('refShort'),
+          })
+            .catch((e) => { console.error(e); alert('PNG error: ' + e.message); })
+            .finally(() => { if (lbl) lbl.textContent = t('dlImg'); });
+        };
+      }
       results.querySelectorAll('.cmp-toggle').forEach((b) => { b.onclick = () => toggleCompare(b.dataset.cmp); });
       return;
     }
@@ -655,6 +734,14 @@
     const slice = list.slice(0, state.shown);
     if (state.view === 'table') {
       results.innerHTML = renderTableView(slice, metricKey);
+      results.querySelectorAll('.th-sort[data-sort]').forEach((b) => {
+        b.onclick = () => {
+          state.sort = b.dataset.sort;
+          syncSortSelect();
+          history.replaceState(null, '', homeHash());
+          updateResults();
+        };
+      });
     } else {
       results.innerHTML = '<div class="grid">' + slice.map((l) => card(l, metricKey)).join('') + '</div>';
     }
@@ -690,7 +777,7 @@
       const itemsHtml = ch.series
         .map((s, idx) => {
           const color = SERIES_COLORS[idx % SERIES_COLORS.length];
-          return '<span class="chart-legend-item"><span class="chart-legend-dot" style="background:' + color + '"></span>' + esc(s.label) + '</span>';
+          return '<span class="chart-legend-item"><span class="chart-legend-dot" style="background:' + color + '"></span>' + esc(tSeries(s.key, s.label)) + '</span>';
         })
         .join('');
       legend = '<div class="chart-legend">' + itemsHtml + '</div>';
@@ -730,7 +817,7 @@
             const barColor = isMultiSeries ? SERIES_COLORS[sIdx % SERIES_COLORS.length] : isHl ? 'var(--accent)' : 'var(--muted)';
 
             return (
-              '<div class="chart-bar-line" title="' + esc(s.label) + '">' +
+              '<div class="chart-bar-line" title="' + esc(tSeries(s.key, s.label)) + '">' +
               '<div class="chart-track">' +
               '<div class="chart-fill" style="width:' + pct.toFixed(1) + '%;background:' + barColor + ';"></div>' +
               '</div>' +
@@ -765,7 +852,7 @@
       '<div class="chart-title-wrap">' +
       '<h3 class="chart-title">' +
       esc(ch.title) +
-      (ch.unit ? '<span class="chart-badge">' + esc(ch.unit) + '</span>' : '') +
+      (ch.unit ? '<span class="chart-badge">' + esc(tUnit(ch.unit)) + '</span>' : '') +
       rankBadge +
       '</h3>' +
       (ch.subtitle ? '<div class="chart-sub">' + esc(ch.subtitle) + '</div>' : '') +
@@ -905,16 +992,96 @@
 
   /* ---------- Trang so sánh nhiều máy ---------- */
 
+  function renderComparePicker(list, expanded) {
+    const left = CMP_MAX - list.length;
+    if (left <= 0) return '';
+    return (
+      '<div class="cmp-picker" id="cmpPicker"' + (expanded ? '' : ' hidden') + '>' +
+      '<div class="cmp-picker-head"><span>' + esc(t('cmpPickTitle', { n: left })) + '</span></div>' +
+      '<input type="search" class="cmp-picker-input" id="cmpPickerInput" autocomplete="off" placeholder="' + esc(t('cmpPickPh')) + '">' +
+      '<div class="cmp-picker-list" id="cmpPickerList"></div>' +
+      '</div>'
+    );
+  }
+
+  function bindComparePicker() {
+    const box = document.getElementById('cmpPicker');
+    const input = document.getElementById('cmpPickerInput');
+    const listEl = document.getElementById('cmpPickerList');
+    const toggle = document.getElementById('toggleCmpPicker');
+    if (toggle && box) {
+      toggle.onclick = () => {
+        box.hidden = !box.hidden;
+        if (!box.hidden && input) input.focus();
+      };
+    }
+    if (!input || !listEl) return;
+
+    const renderList = () => {
+      const tokens = U.normalize(input.value).split(/\s+/).filter(Boolean);
+      const hits = DB.laptops
+        .filter((l) => state.compare.indexOf(l.id) < 0 && tokens.every((tk) => l.search.includes(tk)))
+        .sort((a, b) => fullName(a).localeCompare(fullName(b), 'vi'))
+        .slice(0, 10);
+      if (!hits.length) {
+        listEl.innerHTML = '<div class="cmp-picker-empty">' + esc(t('cmpPickEmpty')) + '</div>';
+        return;
+      }
+      listEl.innerHTML = hits
+        .map((l) => {
+          const spec = [l.raw.cpu, l.raw.gpu].filter(Boolean).join(' · ');
+          return (
+            '<button type="button" class="cmp-picker-item" data-add="' + esc(l.id) + '">' +
+            '<span class="cmp-picker-item-info"><b>' + esc(dispName(l)) + '</b>' +
+            (spec ? '<small>' + esc(spec) + '</small>' : '') +
+            '</span><span class="cmp-picker-add">' + esc(t('cmpPickAdd')) + '</span></button>'
+          );
+        })
+        .join('');
+      listEl.querySelectorAll('[data-add]').forEach((b) => {
+        b.onclick = () => {
+          if (state.compare.length >= CMP_MAX || state.compare.indexOf(b.dataset.add) >= 0) return;
+          state.compare.push(b.dataset.add);
+          history.replaceState(null, '', compareHash(state.compare));
+          renderCompare();
+          renderTray();
+        };
+      });
+    };
+
+    input.addEventListener('input', renderList);
+    renderList();
+  }
+
   function renderCompare() {
     RENDERED = [];
     const list = state.compare.map((id) => DB.byId[id]).filter(Boolean);
     document.title = t('cmpTitle') + ' – ' + LAB.CONFIG.siteName;
     if (list.length < 2) {
+      const picked = list.length
+        ? '<div class="cmp-picked-row">' +
+          list
+            .map((l) => '<span class="tray-chip"><span>' + esc(dispName(l)) + '</span><button type="button" data-remove="' + esc(l.id) + '" aria-label="' + esc(t('cmpRemove')) + '">×</button></span>')
+            .join('') +
+          '</div>'
+        : '';
       app.innerHTML =
         '<a class="back" href="' + homeHash() + '">' + esc(t('backAll')) + '</a>' +
-        '<div class="empty"><b>' + esc(t('cmpNeed2')) + '</b><br>' + esc(t('cmpNeed2Hint', { n: CMP_MAX })) +
-        (list.length ? '<br><br>' + esc(t('cmpSelected')) + ' <b>' + esc(dispName(list[0])) + '</b>' : '') +
-        '<br><br><a class="btn btn-primary" href="' + homeHash() + '">' + esc(t('cmpPick')) + '</a></div>';
+        '<div class="cmp-empty-wrap">' +
+        '<h2>' + esc(t('cmpNeed2')) + '</h2>' +
+        '<p>' + esc(t('cmpNeed2Hint', { n: CMP_MAX })) + '</p>' +
+        picked +
+        renderComparePicker(list, true) +
+        '</div>';
+      app.querySelectorAll('[data-remove]').forEach((b) => {
+        b.onclick = () => {
+          state.compare = state.compare.filter((id) => id !== b.dataset.remove);
+          history.replaceState(null, '', compareHash(state.compare));
+          renderCompare();
+          renderTray();
+        };
+      });
+      bindComparePicker();
       window.scrollTo(0, 0);
       return;
     }
@@ -936,7 +1103,7 @@
 
     // Bảng thông số: chỉ các dòng có ít nhất một máy có số
     const metrics = LAB.SPECS.map((m) => ({ m, group: t('secSpecs') })).concat(
-      ...LAB.STATIC_SECTIONS.map((sec) => [].concat(...sec.groups.map((g) => g.metrics.map((m) => ({ m, group: sec.title })))))
+      ...LAB.STATIC_SECTIONS.map((sec) => [].concat(...sec.groups.map((g) => g.metrics.map((m) => ({ m, group: tSecTitle(sec) })))))
     );
     let lastGroup = '';
     const cols = list.length;
@@ -954,12 +1121,12 @@
         lastGroup = group;
         return (
           groupRow +
-          '<tr><th scope="row">' + esc(m.label) + '</th>' +
+          '<tr><th scope="row">' + esc(tSpec(m)) + '</th>' +
           list
             .map((l, i) => {
               const v = vals[i];
               const isBest = best != null && l.v[m.key] === best;
-              return '<td' + (isBest ? ' class="best"' : '') + '>' + (v ? esc(v) + (m.unit ? ' <small>' + esc(m.unit) + '</small>' : '') : '<span class="muted">—</span>') + '</td>';
+              return '<td' + (isBest ? ' class="best"' : '') + '>' + (v ? esc(v) + (m.unit ? ' <small>' + esc(tUnit(m.unit)) + '</small>' : '') : '<span class="muted">—</span>') + '</td>';
             })
             .join('') +
           '</tr>'
@@ -986,7 +1153,7 @@
         if (!own) { missing.push(dispName(l)); return; }
         const hl = own.items.find((i) => i.highlight);
         const sub = base.category === 'gpu' || base.category === 'games' ? l.raw.gpu : base.category === 'cpu' ? l.raw.cpu : '';
-        items.push({ name: l.name, sub, values: hl.values, highlight: false, ref: own.ref, id: l.id });
+        items.push({ name: fullName(l), sub, values: hl.values, highlight: false, ref: own.ref, id: l.id });
       });
       items.sort((a, b) => (base.lowerBetter ? a.values[mainIdx] - b.values[mainIdx] : b.values[mainIdx] - a.values[mainIdx]));
       // Máy tốt nhất (chỉ xét máy Tinh tế đo) và chênh lệch % của các máy còn lại
@@ -1026,7 +1193,9 @@
         const best = nums.length >= 2 ? (m.lowerBetter ? Math.min(...nums) : Math.max(...nums)) : null;
         const groupRow = m.category !== lastScoreCat ? '<tr class="cmp-group"><th colspan="' + (cols + 1) + '">' + esc(catShort[m.category] || t('catOther')) + '</th></tr>' : '';
         lastScoreCat = m.category;
-        const label = m.seriesKey && m.seriesKey !== 'score' ? esc(m.testTitle) + '<small>' + esc(m.label) + (m.lowerBetter ? ', ' + esc(t('lowerBetter')) : '') + '</small>' : esc(m.testTitle || m.label) + (m.lowerBetter ? '<small>' + esc(t('lowerBetter')) + '</small>' : '');
+        const label = m.seriesKey && m.seriesKey !== 'score'
+          ? esc(m.testTitle) + '<small>' + esc(tSeries(m.seriesKey, m.label)) + (m.lowerBetter ? ', ' + esc(t('lowerBetter')) : '') + '</small>'
+          : esc(m.testTitle || m.label) + (m.lowerBetter ? '<small>' + esc(t('lowerBetter')) + '</small>' : '');
         return (
           groupRow +
           '<tr><th scope="row">' + label + '</th>' +
@@ -1078,9 +1247,10 @@
       '<a class="back" href="' + homeHash() + '">' + esc(t('backAll')) + '</a>' +
       '<section class="cmp-top"><h1>' + esc(t('cmpHeading', { n: list.length })) + '</h1>' +
       '<div class="actions"><button class="btn" type="button" id="copyLink">' + esc(t('cmpCopyLink')) + '</button>' +
-      (list.length < CMP_MAX ? '<a class="btn" href="' + homeHash() + '">' + esc(t('cmpAddMore')) + '</a>' : '') +
+      (list.length < CMP_MAX ? '<button class="btn" type="button" id="toggleCmpPicker">' + esc(t('cmpAddMore')) + '</button>' : '') +
       '</div></section>' +
       '<div class="cmp-heads" style="--cols:' + cols + '">' + heads + '</div>' +
+      renderComparePicker(list, false) +
       '<nav class="toc">' + toc.join('') + '</nav>' +
       scoreTable +
       '<section class="panel" id="sec-specs"><h2>' + esc(t('cmpSpecs')) + '</h2><div class="cmp-table-wrap"><table class="cmp-table" style="--cols:' + cols + '">' +
@@ -1097,6 +1267,7 @@
         renderTray();
       };
     });
+    bindComparePicker();
     bindDetailCommon();
     window.scrollTo(0, 0);
   }
@@ -1149,8 +1320,8 @@
       if (!rawVal) return '';
       return (
         '<div class="spec">' +
-        '<div class="spec-label">' + esc(m.label) + '</div>' +
-        '<div class="spec-value">' + esc(rawVal) + (m.unit ? ' <small>' + esc(m.unit) + '</small>' : '') + '</div>' +
+        '<div class="spec-label">' + esc(tSpec(m)) + '</div>' +
+        '<div class="spec-value">' + esc(rawVal) + (m.unit ? ' <small>' + esc(tUnit(m.unit)) + '</small>' : '') + '</div>' +
         '</div>'
       );
     }).join('');
@@ -1189,7 +1360,7 @@
           cat: 'sec-' + (catMap[ch.category] ? ch.category : 'other'),
           label: ch.title,
           val: U.fmtNumber(val, ch.decimals),
-          unit: ch.unit || '',
+          unit: tUnit(ch.unit || ''),
           rank: ch.rank && ch.rank.total > 1 ? ch.rank.rank + '/' + ch.rank.total : '',
         });
       });
@@ -1240,8 +1411,8 @@
               const showBar = rk && rk.total > 1;
               return (
                 '<div class="metric' + (showBar ? '' : ' metric-plain') + '">' +
-                '<div class="metric-label">' + esc(m.label) + '</div>' +
-                '<div class="metric-value">' + esc(val) + (m.unit ? ' <small>' + esc(m.unit) + '</small>' : '') + '</div>' +
+                '<div class="metric-label">' + esc(tSpec(m)) + '</div>' +
+                '<div class="metric-value">' + esc(val) + (m.unit ? ' <small>' + esc(tUnit(m.unit)) + '</small>' : '') + '</div>' +
                 (showBar
                   ? '<div class="metric-bar"><span style="width:' + rk.pct.toFixed(1) + '%"></span></div>' +
                     '<div class="metric-rank">#' + rk.rank + '<small>/' + rk.total + '</small></div>'
@@ -1250,11 +1421,11 @@
               );
             })
             .join('');
-          return rows ? '<div class="group"><h3>' + esc(g.title) + '</h3><div class="metrics">' + rows + '</div></div>' : '';
+          return rows ? '<div class="group"><h3>' + esc(tGrpTitle(g.title)) + '</h3><div class="metrics">' + rows + '</div></div>' : '';
         })
         .join('');
       if (!groupsHtml) return null;
-      return '<section class="panel" id="sec-' + sec.id + '"><h2>' + esc(sec.title) + '</h2>' + groupsHtml + '</section>';
+      return '<section class="panel" id="sec-' + sec.id + '"><h2>' + esc(tSecTitle(sec)) + '</h2>' + groupsHtml + '</section>';
     }).filter(Boolean);
 
     const specBundle =
@@ -1286,6 +1457,38 @@
           .join('')
       : '<div class="empty">' + esc(t('noCharts')) + '</div>';
 
+    // Chọn nhanh máy để so sánh ngay trên trang chi tiết
+    const otherLaptops = DB.laptops.filter((x) => x.id !== l.id);
+    let peerList = [];
+    const refChart = l.charts.find((ch) => !ch.ref) || l.charts[0];
+    if (refChart) {
+      const mIdx = refChart.series.length - 1;
+      const selfHl = refChart.items.find((i) => i.highlight);
+      const selfVal = selfHl && selfHl.values[mIdx];
+      if (selfVal != null) {
+        peerList = refChart.items
+          .filter((it) => it.id && it.id !== l.id && DB.byId[it.id] && it.values[mIdx] != null)
+          .map((it) => ({ l: DB.byId[it.id], diff: Math.abs(it.values[mIdx] - selfVal) }))
+          .sort((a, b) => a.diff - b.diff)
+          .slice(0, 5)
+          .map((x) => x.l);
+      }
+    }
+    const peerIds = new Set(peerList.map((x) => x.id));
+    const restList = otherLaptops.filter((x) => !peerIds.has(x.id)).sort((a, b) => fullName(a).localeCompare(fullName(b), 'vi'));
+    const quickCompareHtml = otherLaptops.length
+      ? '<select class="cmp-quick" id="quickCompare" aria-label="' + esc(t('cmpQuickPh')) + '">' +
+        '<option value="">' + esc(t('cmpQuickPh')) + '</option>' +
+        (peerList.length
+          ? '<optgroup label="' + esc(t('cmpQuickPeers')) + '">' +
+            peerList.map((x) => '<option value="' + esc(x.id) + '">' + esc(dispName(x)) + '</option>').join('') +
+            '</optgroup>'
+          : '') +
+        '<optgroup label="' + esc(t('cmpQuickAll')) + '">' +
+        restList.map((x) => '<option value="' + esc(x.id) + '">' + esc(dispName(x)) + '</option>').join('') +
+        '</optgroup></select>'
+      : '';
+
     app.innerHTML =
       '<a class="back" href="' + homeHash() + '">' + esc(t('backAll')) + '</a>' +
       '<section class="detail-hero">' +
@@ -1297,6 +1500,7 @@
       '<div class="actions">' +
       (l.review ? '<a class="btn" href="' + esc(l.review) + '" target="_blank" rel="noopener">' + esc(t('reviewBtn')) + '</a>' : '') +
       cmpButton(l.id, 'btn cmp-btn') +
+      quickCompareHtml +
       '<button class="btn" type="button" id="copyLink">' + esc(t('copyLink')) + '</button>' +
       '</div>' +
       '</div>' +
@@ -1307,6 +1511,14 @@
       '<p class="legend muted">' + esc(t('detailLegend')) + '</p>';
 
     app.querySelectorAll('.cmp-btn').forEach((b) => { b.onclick = () => toggleCompare(b.dataset.cmp); });
+    const qCmp = document.getElementById('quickCompare');
+    if (qCmp) {
+      qCmp.onchange = () => {
+        if (!qCmp.value) return;
+        state.compare = [l.id, qCmp.value];
+        location.hash = compareHash(state.compare);
+      };
+    }
 
     const activateDetailTab = (tabId) => {
       app.querySelectorAll('.detail-tabs [data-dtab]').forEach((b) => {
@@ -1361,7 +1573,11 @@
         const label = b.querySelector('span');
         label.textContent = t('dlCreating');
         const footer = DB.index.commitDate ? t('sourceUpdated', { d: U.fmtDate(U.parseDate(DB.index.commitDate)) }) : '';
-        LAB.exportChartPNG(ch, visible, { footer, filename: 'tinhte-' + U.slugify(ch.title) })
+        const exportCh = Object.assign({}, ch, {
+          unit: tUnit(ch.unit),
+          series: (ch.series || []).map((s) => Object.assign({}, s, { label: tSeries(s.key, s.label) })),
+        });
+        LAB.exportChartPNG(exportCh, visible, { footer, filename: 'tinhte-' + U.slugify(ch.title), refLabel: t('refShort') })
           .catch((e) => { console.error(e); alert('PNG error: ' + e.message); })
           .finally(() => { label.textContent = t('dlImg'); });
       };
