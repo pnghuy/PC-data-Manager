@@ -9,12 +9,14 @@
 window.LAB = window.LAB || {};
 
 // Nhóm bài test. "match" được so với tiêu đề biểu đồ đã bỏ dấu, viết thường, bỏ khoảng trắng.
+// Đặt nhóm AI lên đầu để các bài như "UL Procyon AI Text Generation" hay "Geekbench AI"
+// không bị khớp nhầm vào nhóm system (/procyon/) hoặc cpu (/geekbench/).
 LAB.CATEGORIES = [
+  { id: 'ai', title: 'AI chạy cục bộ', match: /ailocal|procyonai|geekbenchai|aitext|aiimage|aicomputervision|llm|tokens?/ },
   { id: 'cpu', title: 'Hiệu năng CPU', match: /cinebench|geekbench|r23|r26|blender|handbrake|7zip|corona|vray/ },
   { id: 'gpu', title: 'Hiệu năng đồ hoạ', match: /3dmark|timespy|firestrike|steelnomad|wildlife|portroyal|speedway|nightraid|solarbay|gfxbench/ },
   { id: 'games', title: 'Chơi game thực tế', match: /fps|cyberpunk|wukong|valorant|counterstrike|cs2|gta|eldenring|forza|leagueoflegends|dota|pubg|fortnite|apex|starfield|alanwake|hogwarts|reddead|tombraider|witcher/ },
   { id: 'system', title: 'Hiệu năng tổng thể & pin', match: /pcmark|procyon|crossmark|speedometer|jetstream/ },
-  { id: 'ai', title: 'AI chạy cục bộ', match: /ailocal|llm|tokens?/ },
   { id: 'other', title: 'Bài test khác', match: null },
 ];
 

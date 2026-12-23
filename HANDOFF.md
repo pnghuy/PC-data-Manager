@@ -7,16 +7,16 @@ Luật chung của repo xem ở `AGENTS.md`.
 
 ## Trạng thái hiện tại
 
-- **Cập nhật lần cuối:** 2026-12-23, Claude
+- **Cập nhật lần cuối:** 2026-12-23, Antigravity
 - **`main` đang có:**
-  - App đọc `kho.json` và `laptops.json` của tinhte-charts, hiện 32 máy
+  - App đọc `kho.json` và `laptops.json` của tinhte-charts, hiện 51 máy
   - Giao diện public chuẩn màu & phong cách Tinhte.vn (`#0768ea`, mặc định Light mode, Dark mode xám than `#18191a`) + Logo Phương án A (PR #9)
   - Nút chuyển Sáng/Tối (PR #8), dàn trang chống cuộn dài với lọc hãng + 3 nút icon chế độ xem + dải KPI & tab trang máy (PR #10)
   - Đa ngôn ngữ giao diện 6 thứ tiếng (`vi` mặc định + `en`, `zh`, `ja`, `ko`, `es`) và bộ lọc chéo Danh mục × Hãng đồng bộ với thẻ máy, bảng gọn, sắp xếp, bảng xếp hạng (PR #11)
   - So sánh 2–4 máy (`#/so-sanh`), tab Cinebench/Geekbench/3DMark, tải biểu đồ về PNG
   - Giao diện kiểu bảng số liệu (PR #13, đã merge): trang chủ mặc định là bảng xếp hạng với cột chọn bài test bên trái; trang máy có số lớn + dải phân bố; trang so sánh có "Bảng điểm" dạng ma trận. Góc vuông, kẻ mảnh, số font IBM Plex Mono, bỏ pill/bóng/emoji. Tên máy hiện kèm hãng qua `fullName()` trong `js/app.js`.
   - Đã deploy thử nghiệm trên GitHub Pages (`https://pnghuy.github.io/PC-data-Manager/`) qua workflow `.github/workflows/deploy-pages.yml`
-- **PR đang mở:** không có ở repo này. Bên tinhte-charts có PR #14 (dữ liệu, xem mục Dữ liệu bên dưới).
+- **PR đang mở:** nhánh `fix-procyon-ai-and-snapshot` (xếp `UL Procyon AI Text Generation` về nhóm AI cục bộ và đồng bộ `data/kho-snapshot.js` lên 78 thiết bị / 51 thẻ máy).
 - **Chưa làm:**
   - Ảnh thực tế máy và link bài review trong `laptops.json` (hầu hết máy chưa có, cần anh cung cấp)
   - Gắn tên miền riêng sau khi hoàn thiện ảnh máy
@@ -27,7 +27,7 @@ Luật chung của repo xem ở `AGENTS.md`.
 - **Bài test mới trong `kho.tests`:** `cinebench-r20`, `cinebench-r15` (cpu, series Đơn nhân/Đa nhân). App đọc qua `kho.tests`; đã thêm 2 id này vào nhóm Cinebench trong `FAMILIES` (`js/app.js`, PR bàn giao 2026-12-23).
 - **Trường mới `notes` trong `laptops.json`:** ghi nguồn khi có điểm tham khảo (vd GB6 đa nhân của Zephyrus DUO/G16, Razer Blade 16, TUF A14 2025 lấy từ XDA/Tom's Guide/Notebookcheck vì số cũ nhập nhầm từ PCMark 10) và lý do chọn số. App đã hiện `notes` ở mục Ghi chú trang máy.
 - **Id cũ giữ nguyên dù tên chip đã sửa:** `zenbook-duo-2026-ultra-9-386h-laptop` thực ra là Core Ultra X9 388H; `tuf-a14-ryzen-7-350-radeon-8060s-laptop` là TUF Gaming A14 2025, Ryzen AI 7 350 + RTX 5060. Đừng suy cấu hình từ id.
-- **tinhte-charts PR #14 (đang mở):** thêm MSI GE66 Raider, MSI GP66 Leopard (bk9sw), pin Dell Precision 5750 = 97 Wh.
+- **tinhte-charts PR #14 (merged 2026-12-23):** thêm MSI GE66 Raider, MSI GP66 Leopard (bk9sw), pin Dell Precision 5750 = 97 Wh.
 - **Ảnh máy (`image_url`):** một thread Claude khác đang lấy ảnh từ chính bài review trên Tinh tế (anh đồng ý 2026-12-23); máy không có bài thì anh gửi ảnh. Đừng làm trùng việc này.
 - Báo cáo chi tiết và các số còn chờ xác nhận nằm ở thư mục dự án của Claude: `laptop-lab/dien-diem-bai-pnghuy-2024-2026.md`, `laptop-lab/dien-diem-bai-bk9sw-2020-2024.md`.
 
@@ -106,3 +106,4 @@ Muốn làm việc khác thì thay nửa sau của câu bằng việc cụ thể
 | 2026-11-27 | Claude | Làm mới giao diện kiểu bảng số liệu: bảng xếp hạng mặc định, dải phân bố ở trang máy, bảng điểm ma trận ở trang so sánh |
 | 2026-11-27 | Claude | tinhte-charts PR #8: điền điểm từ bài review của pnghuy và bk9sw, thêm bài test `cinebench-r20`/`cinebench-r15`, trường `notes` |
 | 2026-12-23 | Claude | tinhte-charts PR #14: MSI GE66 Raider, GP66 Leopard, pin Precision 5750; thêm R20/R15 vào nhóm Cinebench trong app; cập nhật HANDOFF cho Antigravity |
+| 2026-12-23 | Antigravity | Sửa phân loại UL Procyon AI Text Generation về nhóm AI cục bộ (`js/schema.js`) và đồng bộ `data/kho-snapshot.js` (78 thiết bị / 51 thẻ máy) |
