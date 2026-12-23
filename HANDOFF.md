@@ -7,7 +7,7 @@ Luật chung của repo xem ở `AGENTS.md`.
 
 ## Trạng thái hiện tại
 
-- **Cập nhật lần cuối:** 2026-12-23, Claude
+- **Cập nhật lần cuối:** 2026-12-23, Antigravity
 - **`main` đang có:**
   - App đọc `kho.json` và `laptops.json` của tinhte-charts, hiện 51 máy
   - Giao diện public chuẩn màu & phong cách Tinhte.vn (`#0768ea`, mặc định Light mode, Dark mode xám than `#18191a`) + Logo Phương án A (PR #9)
@@ -110,4 +110,5 @@ Muốn làm việc khác thì thay nửa sau của câu bằng việc cụ thể
 | 2026-11-27 | Claude | Làm mới giao diện kiểu bảng số liệu: bảng xếp hạng mặc định, dải phân bố ở trang máy, bảng điểm ma trận ở trang so sánh |
 | 2026-11-27 | Claude | tinhte-charts PR #8: điền điểm từ bài review của pnghuy và bk9sw, thêm bài test `cinebench-r20`/`cinebench-r15`, trường `notes` |
 | 2026-12-23 | Claude | tinhte-charts PR #14: MSI GE66 Raider, GP66 Leopard, pin Precision 5750; thêm R20/R15 vào nhóm Cinebench trong app; cập nhật HANDOFF cho Antigravity |
+| 2026-12-23 | Antigravity | Sửa phân loại UL Procyon AI Text Generation về nhóm AI cục bộ (`js/schema.js`) và đồng bộ `data/kho-snapshot.js` (78 thiết bị / 51 thẻ máy) |
 | 2026-12-23 | Claude | tinhte-charts PR #15: thêm ảnh cho 47 máy từ bài trên Tinh tế; cập nhật HANDOFF cho Antigravity |
