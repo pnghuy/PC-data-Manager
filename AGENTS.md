@@ -31,12 +31,13 @@ Dữ liệu không nằm trong repo này. App đọc hai file ở gốc repo **`
 
 ## Cấu trúc code
 ```
-index.html            khung trang, nạp script theo thứ tự config → schema → snapshot → data → export → i18n → lab-hero → lab-map → app
+index.html            khung trang, nạp script theo thứ tự config → schema → snapshot → data → export → i18n → duel → lab-hero → lab-map → app
 assets/style.css      giao diện sáng/tối, màu Tinh tế (#0088cc, xanh lá #5aaf33)
 js/config.js          repo/nhánh/tên file dữ liệu
 js/schema.js          LAB.TESTS (id bài test), nhóm hiển thị, thông số màn hình/pin
 js/data.js            tải kho.json + laptops.json, dựng danh sách máy, biểu đồ, thứ hạng
 js/export.js          xuất một biểu đồ ra PNG bằng canvas
+js/duel.js            đấu tay đôi: đầu trang So sánh khi chọn đúng 2 máy
 js/lab-hero.js        đầu trang chủ: ảnh lớn máy vừa test, chọn máy theo nhu cầu
 js/lab-map.js         trang chủ: bản đồ hiệu năng
 js/app.js             định tuyến (#/, #/may/<id>, #/so-sanh?m=a,b), trang chủ, trang máy, so sánh

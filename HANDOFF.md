@@ -22,12 +22,13 @@ Luật chung của repo xem ở `AGENTS.md`.
   - Trang đầu mới (PR #21, đã merge): ảnh lớn máy vừa test, chọn theo nhu cầu, bản đồ hiệu năng (`js/lab-hero.js`, `js/lab-map.js`); đọc `ref_scores` của tinhte-charts (PR #16, đã merge)
 - **PR đang mở:**
   - `thu-vien-anh` (Claude): phần 2 Interactive Tech Lab, trang thư viện máy `#/may`; đọc trường mới `image_note` của laptops.json
+  - `dau-tay-doi` (Claude): phần 3 Interactive Tech Lab, `js/duel.js`. Nhánh này nằm trên `thu-vien-anh`, merge `thu-vien-anh` trước
   - tinhte-charts `anh-razer-scar` (Claude): ảnh Razer Blade 16 (ảnh hãng, ghi "Ảnh: Razer") và Strix SCAR 18 2025 (anh đồng ý dùng ảnh bản 2026, ghi "Ảnh bản 2026"). `data/kho-snapshot.js` ở nhánh trên đã gồm 2 ảnh này
 - **Chưa làm:**
   - Ảnh của 2 máy: Dell XPS 14, ThinkPad T14 Gen 7 (chờ anh gửi)
   - Link bài review (`review_url`) của một số máy trong `laptops.json`
   - Gắn tên miền riêng sau khi hoàn thiện ảnh máy
-  - Phần 3 và 4 của giao diện "Interactive Tech Lab" (xem mục 4 "Việc tiếp theo")
+  - Phần 4 của giao diện "Interactive Tech Lab" (xem mục 4 "Việc tiếp theo")
 
 ## Dữ liệu ở tinhte-charts (Claude làm, Antigravity nên biết)
 
@@ -52,7 +53,7 @@ Luật chung của repo xem ở `AGENTS.md`.
 4. **Nâng cấp giao diện "Interactive Tech Lab"** (anh chốt làm cả 4 phần ngày 2026-12-23, lần lượt, mỗi phần một PR). **Claude đang làm, Antigravity đừng làm trùng.**
    - [x] Phần 1: trang đầu gồm ảnh lớn máy vừa test, chọn theo nhu cầu, bản đồ hiệu năng, bảng xếp hạng (PR #21, đã merge)
    - [x] Phần 2: thư viện ảnh ngang 16:10 (nhánh `thu-vien-anh`, chờ anh merge). Trang riêng `#/may` (`state.page = 'all'` trong `js/app.js`), menu "Tất cả máy" trỏ vào đây; dùng chung bộ lọc, tìm kiếm, sắp xếp với trang đầu
-   - [ ] Phần 3: đấu tay đôi 1v1 + xuất PNG
+   - [x] Phần 3: đấu tay đôi 1v1 + xuất PNG (nhánh `dau-tay-doi`, chờ anh merge). Hiện ở trang So sánh khi chọn đúng 2 máy; mỗi bài tính một lần theo điểm chính, chênh dưới 1% là hoà, bài có điểm tham khảo không tính vào tỉ số
    - [ ] Phần 4: trang máy ảnh lớn
    - Mockup tham khảo: `docs/mockup-interactive-tech-lab.html` (không vào `dist/`, xoá sau khi xong cả 4 phần). Viết lại bằng CSS sẵn có, không dùng Tailwind.
    - Khác mockup ở phần 1: chỉ 3 màu GPU để người mù màu phân biệt được, chấm rỗng là máy có điểm tham khảo, bỏ khối "Top 6" và "Kỷ lục" vì trùng phần chọn theo nhu cầu và bảng xếp hạng.
@@ -62,7 +63,7 @@ Luật chung của repo xem ở `AGENTS.md`.
 
 ## Việc đang làm dở
 
-- Claude: phần 3 của mục 4 ở trên (đấu tay đôi 1v1 + xuất PNG), làm sau khi phần 2 được merge.
+- Claude: phần 4 của mục 4 ở trên (trang máy ảnh lớn).
 
 ---
 
@@ -133,6 +134,7 @@ Muốn làm việc khác thì thay nửa sau của câu bằng việc cụ thể
 | 2026-12-23 | Antigravity | PR #18: Nhóm 2 UX — thu gọn cột trái Bảng xếp hạng (42 → 31 dòng, tab chuyển series, tự chọn bài có điểm cho cả 9/9 hãng), thêm tab lọc Màn hình (19) & Pin (22), bộ lọc nhanh dòng chip CPU/GPU đồng bộ 4 chiều + nút Xoá lọc |
 | 2026-12-23 | Antigravity | Cập nhật HANDOFF.md cho Claude sau khi merge PR #18 và ghi nhận bối cảnh mockup Interactive Tech Lab |
 | 2026-12-23 | Antigravity | Đưa bản mockup Interactive Tech Lab lên docs/mockup-interactive-tech-lab.html và cập nhật HANDOFF.md cho Claude |
+| 2026-12-26 | Claude | Interactive Tech Lab phần 3: đấu tay đôi ở trang So sánh (`js/duel.js`), tải ảnh PNG kết quả (`LAB.exportDuelPNG`) |
 | 2026-12-26 | Claude | Interactive Tech Lab phần 2: trang thư viện máy `#/may` với ảnh ngang 16:10; số bài test trên thẻ chỉ đếm bài tự đo |
 | 2026-12-25 | Claude | Trang đầu mới (vẫn trong PR #21): ảnh lớn máy vừa test + dải 6 máy, "Anh em cần laptop để làm gì?" với 4 nhu cầu, bỏ khối Kỷ lục |
 | 2026-12-23 | Claude | Interactive Tech Lab phần 1: bản đồ hiệu năng, máy vừa test, kỷ lục ở trang đầu; thêm `ref_scores` (tinhte-charts) để điểm tham khảo của máy tự đo không vào xếp hạng; sửa cuộn ngang trên điện thoại |
