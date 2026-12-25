@@ -34,6 +34,7 @@
   } catch (e) { /* bỏ qua */ }
 
   const state = {
+    page: 'home', // 'home' (trang đầu) hoặc 'all' (thư viện máy, #/may)
     q: '',
     sort: 'newest',
     category: 'all',
@@ -65,9 +66,12 @@
   const SERIES_COLORS = ['var(--series-1)', 'var(--series-2)', 'var(--series-3)', 'var(--series-4)'];
 
   // Chưa có ảnh máy thì không chừa ô trống
+  // Chú thích khi ảnh không phải Tinh tế chụp hoặc là ảnh đời máy khác ("image_note" trong laptops.json)
+  const picNote = (l) => (l.imageNote ? '<span class="pic-note">' + esc(l.imageNote) + '</span>' : '');
+
   function thumb(l, cls) {
     if (!l.image) return '';
-    return '<div class="' + cls + '"><img src="' + esc(l.image) + '" alt="' + esc(l.name) + '" loading="lazy" onerror="this.parentNode.remove()"></div>';
+    return '<div class="' + cls + '"><img src="' + esc(l.image) + '" alt="' + esc(l.name) + '" loading="lazy" onerror="this.parentNode.remove()">' + picNote(l) + '</div>';
   }
 
   /* ---------- Định tuyến Hash ---------- */
@@ -80,6 +84,9 @@
     return { parts: path.split('/').filter(Boolean), params: new URLSearchParams(qs) };
   }
 
+  // Trang đầu mặc định là bảng xếp hạng, thư viện máy mặc định là thẻ ảnh
+  const defaultView = () => (state.page === 'all' ? 'grid' : 'rank');
+
   function homeHash() {
     const p = new URLSearchParams();
     if (state.q) p.set('q', state.q);
@@ -88,10 +95,10 @@
     if (state.brand && state.brand !== 'all') p.set('b', state.brand);
     if (state.cpu && state.cpu !== 'all') p.set('cpu', state.cpu);
     if (state.gpu && state.gpu !== 'all') p.set('gpu', state.gpu);
-    if (state.view && state.view !== 'rank') p.set('v', state.view);
+    if (state.view !== defaultView()) p.set('v', state.view);
     if (state.view === 'rank' && state.rankMetric) p.set('rm', state.rankMetric);
     const s = p.toString();
-    return '#/' + (s ? '?' + s : '');
+    return (state.page === 'all' ? '#/may' : '#/') + (s ? '?' + s : '');
   }
 
   function route() {
@@ -109,6 +116,7 @@
       renderTray();
       return;
     }
+    state.page = parts[0] === 'may' ? 'all' : 'home';
     state.q = params.get('q') || '';
     state.sort = params.get('sort') || 'newest';
     state.category = params.get('cat') || 'all';
@@ -116,7 +124,7 @@
     state.cpu = params.get('cpu') || 'all';
     state.gpu = params.get('gpu') || 'all';
     const vParam = params.get('v');
-    if (vParam === 'grid' || vParam === 'table' || vParam === 'rank') state.view = vParam;
+    state.view = /^(grid|table|rank)$/.test(vParam || '') ? vParam : state.page === 'all' ? 'grid' : savedView;
     if (params.get('rm')) state.rankMetric = params.get('rm');
     state.shown = LAB.CONFIG.pageSize || 24;
     renderHome();
@@ -221,7 +229,7 @@
 
   function card(l, metricKey) {
     const r = l.raw;
-    const meta = [l.brand, t('testsCount', { n: l.testCount }), l.dateLabel].filter(Boolean).map(esc);
+    const meta = [t('testsCount', { n: l.testCount }), l.dateLabel].filter(Boolean).map(esc);
     if (!l.measured) meta.push('<span class="ref-tag">' + esc(t('refLabel')) + '</span>');
 
     // Thẻ xem nhanh kết quả nếu đang sắp xếp theo bài test
@@ -296,19 +304,13 @@
     return (
       '<div class="card-cell">' +
       '<a class="card" href="#/may/' + encodeURIComponent(l.id) + '">' +
-      thumb(l, 'card-thumb') +
-      '<div class="card-body">' +
-      '<div class="card-title">' + esc(fullName(l)) + '</div>' +
-      '<div class="card-spec">' +
-      (r.cpu ? '<div><span>CPU</span> ' + esc(r.cpu) + '</div>' : '') +
-      (r.gpu ? '<div><span>GPU</span> ' + esc(r.gpu) + '</div>' : '') +
-      '</div>' +
-      '<div class="card-meta">' + meta.join(' · ') + '</div>' +
+      '<div class="card-pic"><span>' + esc(t('noPhoto')) + '</span>' + (l.image ? '<img src="' + esc(l.image) + '" alt="" loading="lazy" onerror="this.remove()">' : '') + picNote(l) + '</div>' +
+      '<div class="card-head"><div><div class="card-title">' + esc(fullName(l)) + '</div>' +
+      '<div class="card-spec">' + esc([...new Set([r.cpu, r.gpu])].filter(Boolean).join(' · ')) + '</div></div>' +
+      metricBox + '</div>' +
       (benchPills.length ? '<div class="card-benchs">' + benchPills.join('') + '</div>' : '') +
-      '</div>' +
-      metricBox +
       '</a>' +
-      '<div class="card-foot">' + cmpButton(l.id, 'cmp-toggle') + '</div>' +
+      '<div class="card-foot"><span class="card-meta">' + meta.join(' · ') + '</span>' + cmpButton(l.id, 'cmp-toggle') + '</div>' +
       '</div>'
     );
   }
@@ -316,7 +318,7 @@
   /* ---------- Render Trang chủ ---------- */
 
   function renderHome() {
-    document.title = LAB.CONFIG.siteName + ' – ' + t('siteTitle');
+    document.title = LAB.CONFIG.siteName + ' – ' + t(state.page === 'all' ? 'navAll' : 'siteTitle');
 
     const sortOptions = buildSortOptionsHtml();
 
@@ -385,7 +387,7 @@
       '</section>' +
       '<div class="needs" id="needs"></div>' +
       '<div class="lab" id="lab"></div>' +
-      '<h2 class="home-h2" id="rankTitle">' + esc(t('viewRank')) + '</h2>' +
+      '<div class="home-h2" id="rankTitle"><h2></h2><a href="#/may">' + esc(t('galleryAll', { n: DB.laptops.length })) + ' →</a></div>' +
       '<div class="filter-chips" id="catChips"></div>' +
       '<div class="brand-chips" id="brandChips" aria-label="' + esc(t('filterBrandAria')) + '"></div>' +
       '<div class="toolbar">' +
@@ -465,7 +467,11 @@
     app.querySelectorAll('.view-switch .vbtn').forEach((btn) => {
       btn.onclick = () => {
         state.view = btn.dataset.view;
-        try { localStorage.setItem(VIEW_KEY, state.view); } catch (e) { /* bỏ qua */ }
+        if (state.page === 'home') {
+          savedView = state.view;
+          try { localStorage.setItem(VIEW_KEY, state.view); } catch (e) { /* bỏ qua */ }
+          syncListTitle();
+        }
         app.querySelectorAll('.view-switch .vbtn').forEach((b) => {
           const on = b === btn;
           b.classList.toggle('active', on);
@@ -515,16 +521,17 @@
     const lab = document.getElementById('lab');
     const needs = document.getElementById('needs');
     if (!lab || !needs) return;
-    const searching = !!state.q;
+    const listOnly = !!state.q || state.page === 'all';
     const input = document.getElementById('q');
     const before = input.getBoundingClientRect().top;
-    const ctx = { DB, tUnit, tSeries, metricFullLabel, gpuGroupOf, thumb, dispName, fullName, cmpButton, toggleCompare, openRank };
+    const ctx = { DB, tUnit, tSeries, metricFullLabel, gpuGroupOf, thumb, picNote, dispName, fullName, cmpButton, toggleCompare, openRank };
 
-    document.getElementById('homeTitle').textContent = t(searching ? 'heroTitle' : 'needTitle');
-    document.getElementById('homeDesc').textContent = t(searching ? 'heroDesc' : 'needDesc');
-    lab.hidden = needs.hidden = searching;
-    document.getElementById('rankTitle').hidden = searching;
-    if (searching) {
+    document.getElementById('homeTitle').textContent = t(state.page === 'all' ? 'navAll' : listOnly ? 'heroTitle' : 'needTitle');
+    document.getElementById('homeDesc').textContent = t(listOnly ? 'heroDesc' : 'needDesc');
+    lab.hidden = needs.hidden = listOnly;
+    document.getElementById('rankTitle').hidden = listOnly;
+    syncListTitle();
+    if (listOnly) {
       setHero(false);
     } else {
       setHero(LAB.renderLabHero(heroEl, ctx));
@@ -535,11 +542,16 @@
     if (document.activeElement === input) window.scrollBy(0, input.getBoundingClientRect().top - before);
   }
 
+  function syncListTitle() {
+    document.querySelector('#rankTitle h2').textContent = t(state.view === 'rank' ? 'viewRank' : 'navAll');
+  }
+
   // Mở bảng xếp hạng của một bài test, bỏ các bộ lọc đang chọn
   function openRank(key) {
     state.category = state.brand = state.cpu = state.gpu = 'all';
     state.view = 'rank';
     state.rankMetric = key;
+    savedView = 'rank';
     history.replaceState(null, '', homeHash());
     renderHome();
     document.getElementById('rankTitle').scrollIntoView({ block: 'start' });

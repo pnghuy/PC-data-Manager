@@ -24,17 +24,17 @@
   ];
   let pickedNeed = NEEDS[0].key;
 
-  const chips = (l) => [l.raw.cpu, l.raw.gpu].filter(Boolean).join(' · ');
+  const chips = (l) => [...new Set([l.raw.cpu, l.raw.gpu])].filter(Boolean).join(' · ');
   const href = (l) => '#/may/' + encodeURIComponent(l.id);
   const ownCharts = (l) => l.charts.filter((c) => !c.ref && !c.mainRef);
 
   /* ---------- Ảnh lớn: máy vừa test ---------- */
 
-  // Máy mới nhất có ảnh; các máy dùng chung một ảnh chỉ lấy một
+  // Máy mới nhất có ảnh Tinh tế chụp; các máy dùng chung một ảnh chỉ lấy một
   function newestWithPhoto(DB) {
     const seen = {};
     return DB.laptops
-      .filter((l) => l.measured && l.date && l.image && ownCharts(l).length)
+      .filter((l) => l.measured && l.date && l.image && !l.imageNote && ownCharts(l).length)
       .sort((a, b) => b.date - a.date || ownCharts(b).length - ownCharts(a).length)
       .filter((l) => !seen[l.image] && (seen[l.image] = true))
       .slice(0, FILM_MAX);
@@ -118,7 +118,7 @@
       box.innerHTML =
         n.top.slice(0, 3).map((l) =>
           '<a class="need-card" href="' + href(l) + '">' +
-          '<span class="need-pic"><span>' + esc(t('noPhoto')) + '</span>' + (l.image ? '<img src="' + esc(l.image) + '" alt="" loading="lazy">' : '') + '</span>' +
+          '<span class="need-pic"><span>' + esc(t('noPhoto')) + '</span>' + (l.image ? '<img src="' + esc(l.image) + '" alt="" loading="lazy">' : '') + ctx.picNote(l) + '</span>' +
           '<span class="need-info"><span><b>' + esc(ctx.fullName(l)) + '</b><small>' + esc(chips(l)) + '</small></span>' +
           '<span class="need-val">' + value(n, l.v[n.key]) + '</span></span></a>').join('') +
         '<button type="button" class="btn need-all">' + esc(t('needAll', { n: n.top.length })) + '</button>';

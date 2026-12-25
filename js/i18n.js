@@ -186,6 +186,7 @@
       needBy: '{t} · {n} máy',
       needAll: 'Xem bảng xếp hạng {n} máy',
       noPhoto: 'Chưa có ảnh',
+      galleryAll: 'Xem ảnh {n} máy',
       durHm: '{h}g {m}p',
     },
     en: {
@@ -356,6 +357,7 @@
       needBy: '{t} · {n} laptops',
       needAll: 'See all {n} ranked',
       noPhoto: 'No photo yet',
+      galleryAll: 'Browse all {n} laptops',
       durHm: '{h}h {m}m',
     },
     zh: {
@@ -526,6 +528,7 @@
       needBy: '{t} · {n} 台',
       needAll: '查看 {n} 台完整排名',
       noPhoto: '暂无图片',
+      galleryAll: '浏览全部 {n} 台机型',
       durHm: '{h} 小时 {m} 分',
     },
     ja: {
@@ -696,6 +699,7 @@
       needBy: '{t} · {n}台',
       needAll: '{n}台のランキングを見る',
       noPhoto: '写真なし',
+      galleryAll: '全{n}機種を写真で見る',
       durHm: '{h}時間{m}分',
     },
     ko: {
@@ -866,6 +870,7 @@
       needBy: '{t} · {n}대',
       needAll: '{n}대 전체 순위 보기',
       noPhoto: '사진 없음',
+      galleryAll: '전체 {n}대 사진으로 보기',
       durHm: '{h}시간 {m}분',
     },
     es: {
@@ -1036,6 +1041,7 @@
       needBy: '{t} · {n} portátiles',
       needAll: 'Ver la clasificación de {n}',
       noPhoto: 'Sin foto',
+      galleryAll: 'Ver los {n} portátiles',
       durHm: '{h} h {m} min',
     },
   };
