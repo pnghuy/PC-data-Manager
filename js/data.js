@@ -246,6 +246,7 @@
   function flattenMeta(meta) {
     const raw = {};
     Object.keys(meta || {}).forEach((k) => {
+      if (k === 'ref_scores') return; // đã xử lý riêng ở refKeysOf()
       const v = meta[k];
       if (v && typeof v === 'object' && !Array.isArray(v)) {
         Object.keys(v).forEach((k2) => { raw[k.toLowerCase() + '_' + k2.toLowerCase()] = v[k2]; });
@@ -366,6 +367,17 @@
       });
     });
 
+    // Máy tự đo nhưng có vài điểm lấy từ nguồn ngoài: laptops.json ghi "ref_scores": ["geekbench-6.da-nhan"]
+    devices.forEach((d) => {
+      const list = META[d.id] && META[d.id].ref_scores;
+      d.refKeys = new Set(Array.isArray(list) ? list.map(String) : []);
+      d.refKeys.forEach((k) => {
+        const tid = k.slice(0, k.lastIndexOf('.'));
+        const known = d.scores[tid] && seriesKeys(TESTS[tid]).some((s) => tid + '.' + s.key === k);
+        if (!known) addIssue('warn', d.id, 'ref_scores có "' + k + '" nhưng máy không có điểm này.');
+      });
+    });
+
     // --- 2. Chọn máy hiện thành thẻ cho member ---
     // Laptop/PC do Tinh tế tự đo, có tên máy thật (không phải dòng chỉ ghi tên chip).
     const metaOf = (d) => (META[d.id] && typeof META[d.id] === 'object' ? META[d.id] : null);
@@ -408,15 +420,17 @@
       const mainIdx = sk.length - 1; // xếp theo cột cuối (vd Đa nhân), giống chart trong bài
       const pool = devices.filter((d) => d.group === dev.group && d.scores[tid] && d.id !== dev.id && !d.mergedInto);
       ref = ref || !dev.measured;
-      const self = { name: deviceLabel(dev, t), values: (ref && dev.refScores && dev.refScores[tid] ? dev.refScores : dev.scores)[tid], highlight: true, ref, measured: !ref };
-      const items = [self].concat(pool.map((d) => ({ name: deviceLabel(d, t), values: d.scores[tid], highlight: false, ref: !d.measured, measured: d.measured, id: isCard(d) ? d.id : null })));
+      // Cột nào của máy là điểm tham khảo (kể cả khi máy do Tinh tế đo)
+      const refValsOf = (d) => sk.map((s) => d.refKeys.has(tid + '.' + s.key));
+      const self = { name: deviceLabel(dev, t), values: (ref && dev.refScores && dev.refScores[tid] ? dev.refScores : dev.scores)[tid], highlight: true, ref, refVals: refValsOf(dev), measured: !ref };
+      const items = [self].concat(pool.map((d) => ({ name: deviceLabel(d, t), values: d.scores[tid], highlight: false, ref: !d.measured, refVals: refValsOf(d), measured: d.measured, id: isCard(d) ? d.id : null })));
       items.sort((a, b) => (t.lowerBetter ? a.values[mainIdx] - b.values[mainIdx] : b.values[mainIdx] - a.values[mainIdx]));
       // Thứ hạng chỉ tính trên các máy Tinh tế tự đo
-      const measuredItems = items.filter((it) => it.measured);
-      const rank = self.measured ? { rank: measuredItems.indexOf(self) + 1, total: measuredItems.length } : null;
+      const measuredItems = items.filter((it) => it.measured && !it.refVals[mainIdx]);
+      const rank = measuredItems.indexOf(self) >= 0 ? { rank: measuredItems.indexOf(self) + 1, total: measuredItems.length } : null;
       return {
         testKey: tid, title: t.title, subtitle: t.sub || '', unit: t.unit || '', lowerBetter: t.lowerBetter,
-        category: t.category, series: sk, items, rank, ref: !!ref, decimals: null,
+        category: t.category, series: sk, items, rank, ref: !!ref, mainRef: self.refVals[mainIdx], decimals: null,
       };
     }
 
@@ -431,6 +445,7 @@
       const name = raw.name || dev.name;
       const l = {
         id: dev.id, dev, raw, v: {},
+        vRef: {}, // điểm tham khảo của riêng một cột, chỉ để hiển thị
         name,
         measured: dev.measured,
         // Nhiều cấu hình cùng tên (vd Acer Nitro ProPanel 3050/4050/5050): thêm chip vào tên hiển thị
@@ -458,7 +473,7 @@
         const hl = ch.items.find((i) => i.highlight);
         ch.series.forEach((s, si) => {
           const key = ch.testKey + '.' + s.key;
-          l.v[key] = hl.values[si];
+          (hl.refVals[si] ? l.vRef : l.v)[key] = hl.values[si];
           if (!METRICS[key]) {
             const t = TESTS[ch.testKey];
             METRICS[key] = {

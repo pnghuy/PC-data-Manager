@@ -96,6 +96,7 @@
 
   function route() {
     const { parts, params } = parseHash();
+    setHero(false);
     if (parts[0] === 'may' && parts[1]) {
       renderDetail(decodeURIComponent(parts[1]));
       renderTray();
@@ -286,7 +287,7 @@
         if (hl && hl.values[mainIdx] != null) {
           const unitStr = tUnit(ch.unit || '');
           const valStr = U.fmtNumber(hl.values[mainIdx], ch.decimals) + (unitStr ? ' ' + unitStr : '');
-          const refSuffix = ch.ref && l.measured ? ' <small>(' + esc(t('refShort')) + ')</small>' : '';
+          const refSuffix = (ch.ref || ch.mainRef) && l.measured ? ' <small>(' + esc(t('refShort')) + ')</small>' : '';
           benchPills.push('<div class="bench-row"><span>' + esc(ch.title) + refSuffix + '</span><b>' + esc(valStr) + '</b></div>');
         }
       });
@@ -374,8 +375,7 @@
       syncStatus +
       issuesBox +
       '<section class="page-head">' +
-      '<div class="page-title"><h1>' + esc(t('heroTitle')) + '</h1>' +
-      '<p>' + esc(t('heroDesc')) + '</p></div>' +
+      '<div class="page-title"><h1 id="homeTitle"></h1><p id="homeDesc"></p></div>' +
       '<label class="search">' +
       '<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="m19 19-4-4m0-7A7 7 0 1 1 1 8a7 7 0 0 1 14 0Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' +
       '<input id="q" type="search" autocomplete="off" placeholder="' + esc(t('searchPh')) + '" value="' +
@@ -383,6 +383,9 @@
       '">' +
       '</label>' +
       '</section>' +
+      '<div class="needs" id="needs"></div>' +
+      '<div class="lab" id="lab"></div>' +
+      '<h2 class="home-h2" id="rankTitle">' + esc(t('viewRank')) + '</h2>' +
       '<div class="filter-chips" id="catChips"></div>' +
       '<div class="brand-chips" id="brandChips" aria-label="' + esc(t('filterBrandAria')) + '"></div>' +
       '<div class="toolbar">' +
@@ -410,6 +413,7 @@
       timer = setTimeout(() => {
         state.q = q.value.trim();
         state.shown = LAB.CONFIG.pageSize || 24;
+        renderLab();
         renderFilterChips();
         history.replaceState(null, '', homeHash());
         updateResults();
@@ -445,6 +449,7 @@
         state.gpu = 'all';
         state.shown = LAB.CONFIG.pageSize || 24;
         q.value = '';
+        renderLab();
         renderFilterChips();
         history.replaceState(null, '', homeHash());
         updateResults();
@@ -490,8 +495,54 @@
       };
     }
 
+    renderLab();
     renderFilterChips();
     updateResults();
+  }
+
+  // Ảnh lớn đầu trang nằm ngoài khung nội dung, thanh trên cùng đè lên ảnh khi chưa cuộn
+  const heroEl = document.getElementById('hero');
+  function setHero(on) {
+    heroEl.hidden = !on;
+    document.body.classList.toggle('has-hero', on);
+  }
+  const syncTopbar = () => document.body.classList.toggle('scrolled', window.scrollY > 40);
+  window.addEventListener('scroll', syncTopbar, { passive: true });
+  syncTopbar();
+
+  // Ảnh lớn, chọn theo nhu cầu và bản đồ. Đang tìm kiếm thì ẩn hết để kết quả nằm ngay dưới ô tìm.
+  function renderLab() {
+    const lab = document.getElementById('lab');
+    const needs = document.getElementById('needs');
+    if (!lab || !needs) return;
+    const searching = !!state.q;
+    const input = document.getElementById('q');
+    const before = input.getBoundingClientRect().top;
+    const ctx = { DB, tUnit, tSeries, metricFullLabel, gpuGroupOf, thumb, dispName, fullName, cmpButton, toggleCompare, openRank };
+
+    document.getElementById('homeTitle').textContent = t(searching ? 'heroTitle' : 'needTitle');
+    document.getElementById('homeDesc').textContent = t(searching ? 'heroDesc' : 'needDesc');
+    lab.hidden = needs.hidden = searching;
+    document.getElementById('rankTitle').hidden = searching;
+    if (searching) {
+      setHero(false);
+    } else {
+      setHero(LAB.renderLabHero(heroEl, ctx));
+      if (!needs.childElementCount) LAB.renderLabNeeds(needs, ctx);
+      if (!lab.childElementCount) LAB.renderLabMap(lab, ctx);
+    }
+    // Ẩn/hiện ảnh lớn làm trang dời chỗ: giữ ô tìm đứng yên dưới tay người đang gõ
+    if (document.activeElement === input) window.scrollBy(0, input.getBoundingClientRect().top - before);
+  }
+
+  // Mở bảng xếp hạng của một bài test, bỏ các bộ lọc đang chọn
+  function openRank(key) {
+    state.category = state.brand = state.cpu = state.gpu = 'all';
+    state.view = 'rank';
+    state.rankMetric = key;
+    history.replaceState(null, '', homeHash());
+    renderHome();
+    document.getElementById('rankTitle').scrollIntoView({ block: 'start' });
   }
 
   // Cập nhật chéo số lượng máy trên thanh Danh mục, Hãng, CPU và GPU (không giật trang)
@@ -1052,6 +1103,17 @@
 
   /* ---------- Render Biểu đồ Benchmark chi tiết ---------- */
 
+  // Máy tự đo nhưng có cột lấy từ nguồn ngoài: ghi rõ cột nào là "tham khảo"
+  function refSeriesText(it, ch) {
+    if (it.ref || !it.refVals || !it.refVals.some(Boolean)) return '';
+    const names = ch.series.filter((s, i) => it.refVals[i]).map((s) => tSeries(s.key, s.label));
+    return (ch.series.length > 1 ? names.join(', ') + ': ' : '') + t('refShort');
+  }
+  function refSeriesTag(it, ch) {
+    const txt = refSeriesText(it, ch);
+    return txt ? ' <span class="ref-tag">' + esc(txt) + '</span>' : '';
+  }
+
   function renderChartCard(ch, opts) {
     opts = opts || {};
     const ci = RENDERED.push(ch) - 1;
@@ -1128,6 +1190,7 @@
           nameHtml +
           (isHl ? ' <span class="hl-tag">' + esc(opts.compare ? t('bestTag') : t('currentTag')) + '</span>' : '') +
           (it.ref && (!isHl || opts.compare) ? ' <span class="ref-tag">' + esc(t('refShort')) + '</span>' : '') +
+          refSeriesTag(it, ch) +
           (it.diff ? ' <span class="diff-tag">' + esc(it.diff) + '</span>' : '') +
           '</span>' +
           (it.sub ? '<span class="chart-item-sub">' + esc(it.sub) + '</span>' : '') +
@@ -1445,11 +1508,11 @@
         if (!own) { missing.push(dispName(l)); return; }
         const hl = own.items.find((i) => i.highlight);
         const sub = base.category === 'gpu' || base.category === 'games' ? l.raw.gpu : base.category === 'cpu' ? l.raw.cpu : '';
-        items.push({ name: fullName(l), sub, values: hl.values, highlight: false, ref: own.ref, id: l.id });
+        items.push({ name: fullName(l), sub, values: hl.values, highlight: false, ref: own.ref, refVals: hl.refVals, id: l.id });
       });
       items.sort((a, b) => (base.lowerBetter ? a.values[mainIdx] - b.values[mainIdx] : b.values[mainIdx] - a.values[mainIdx]));
       // Máy tốt nhất (chỉ xét máy Tinh tế đo) và chênh lệch % của các máy còn lại
-      const measured = items.filter((it) => !it.ref && it.values[mainIdx] != null);
+      const measured = items.filter((it) => !it.ref && !it.refVals[mainIdx] && it.values[mainIdx] != null);
       if (items.length >= 2 && measured.length) {
         const best = measured[0];
         best.highlight = true;
@@ -1637,7 +1700,7 @@
     const kpis = [];
     const seenCats = {};
     l.charts
-      .filter((ch) => !ch.ref || !l.measured)
+      .filter((ch) => (!ch.ref && !ch.mainRef) || !l.measured)
       .forEach((ch) => {
         if (kpis.length >= 4) return;
         if (seenCats[ch.category] && l.charts.some((x) => !seenCats[x.category] && (!x.ref || !l.measured))) return;
@@ -1861,7 +1924,11 @@
       b.onclick = () => {
         const cardEl = b.closest('.chart-card');
         const ch = RENDERED[+cardEl.dataset.ci];
-        const visible = Array.from(cardEl.querySelectorAll('.chart-item:not([hidden])')).map((el) => ch.items[+el.dataset.ii]);
+        const visible = Array.from(cardEl.querySelectorAll('.chart-item:not([hidden])')).map((el) => {
+          const it = ch.items[+el.dataset.ii];
+          const refTxt = refSeriesText(it, ch);
+          return refTxt ? Object.assign({}, it, { name: it.name + ' (' + refTxt + ')' }) : it;
+        });
         const label = b.querySelector('span');
         label.textContent = t('dlCreating');
         const footer = DB.index.commitDate ? t('sourceUpdated', { d: U.fmtDate(U.parseDate(DB.index.commitDate)) }) : '';
