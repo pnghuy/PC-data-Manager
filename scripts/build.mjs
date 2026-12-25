@@ -57,6 +57,9 @@ const requiredOutputs = [
   'js/data.js',
   'js/export.js',
   'js/i18n.js',
+  'js/duel.js',
+  'js/lab-hero.js',
+  'js/lab-map.js',
   'js/app.js',
   'data/kho-snapshot.js',
 ];

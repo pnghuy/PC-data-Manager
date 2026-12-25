@@ -208,9 +208,18 @@
       const name = ctx.fullName(p.l);
       tag.textContent = name;
       let len = tag.getComputedTextLength();
-      if (len > W - 80) { tag.textContent = name.slice(0, 28) + '…'; len = tag.getComputedTextLength(); }
+      const maxLen = Math.max(80, W - 64);
+      if (len > maxLen) {
+        let cut = name.length;
+        while (cut > 8 && len > maxLen) {
+          cut = Math.max(8, Math.floor((cut * maxLen) / len) - 1);
+          tag.textContent = name.slice(0, cut).trimEnd() + '…';
+          len = tag.getComputedTextLength();
+        }
+      }
       // Thử bên phải, trái, trên, dưới chấm; chọn chỗ không bị cắt và ít đè lên chấm khác nhất
-      const midX = Math.max(60, Math.min(W - len - 4, p.cx - len / 2));
+      const midX = Math.max(58, Math.min(W - len - 4, p.cx - len / 2));
+      const fallback = { x: midX, y: p.cy > 60 ? p.cy - 17 : p.cy + 27, a: 'start', x0: midX };
       const spots = [
         { x: p.cx + 16, y: p.cy + 4, a: 'start', x0: p.cx + 16 },
         { x: p.cx - 16, y: p.cy + 4, a: 'end', x0: p.cx - 16 - len },
@@ -218,7 +227,7 @@
         { x: midX, y: p.cy + 27, a: 'start', x0: midX },
       ].filter((s) => s.x0 >= 56 && s.x0 + len <= W - 2 && s.y > 30);
       const covers = (s) => placed.filter((q) => q !== p && q.cx > s.x0 - 7 && q.cx < s.x0 + len + 7 && q.cy > s.y - 18 && q.cy < s.y + 10).length;
-      const spot = spots.reduce((a, b) => (covers(b) < covers(a) ? b : a));
+      const spot = spots.length ? spots.reduce((a, b) => (covers(b) < covers(a) ? b : a)) : fallback;
       tag.setAttribute('x', spot.x);
       tag.setAttribute('y', spot.y);
       tag.setAttribute('text-anchor', spot.a);
