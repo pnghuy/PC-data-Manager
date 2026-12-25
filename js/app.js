@@ -66,9 +66,12 @@
   const SERIES_COLORS = ['var(--series-1)', 'var(--series-2)', 'var(--series-3)', 'var(--series-4)'];
 
   // Chưa có ảnh máy thì không chừa ô trống
+  // Chú thích khi ảnh không phải Tinh tế chụp hoặc là ảnh đời máy khác ("image_note" trong laptops.json)
+  const picNote = (l) => (l.imageNote ? '<span class="pic-note">' + esc(l.imageNote) + '</span>' : '');
+
   function thumb(l, cls) {
     if (!l.image) return '';
-    return '<div class="' + cls + '"><img src="' + esc(l.image) + '" alt="' + esc(l.name) + '" loading="lazy" onerror="this.parentNode.remove()"></div>';
+    return '<div class="' + cls + '"><img src="' + esc(l.image) + '" alt="' + esc(l.name) + '" loading="lazy" onerror="this.parentNode.remove()">' + picNote(l) + '</div>';
   }
 
   /* ---------- Định tuyến Hash ---------- */
@@ -301,7 +304,7 @@
     return (
       '<div class="card-cell">' +
       '<a class="card" href="#/may/' + encodeURIComponent(l.id) + '">' +
-      '<div class="card-pic"><span>' + esc(t('noPhoto')) + '</span>' + (l.image ? '<img src="' + esc(l.image) + '" alt="" loading="lazy" onerror="this.remove()">' : '') + '</div>' +
+      '<div class="card-pic"><span>' + esc(t('noPhoto')) + '</span>' + (l.image ? '<img src="' + esc(l.image) + '" alt="" loading="lazy" onerror="this.remove()">' : '') + picNote(l) + '</div>' +
       '<div class="card-head"><div><div class="card-title">' + esc(fullName(l)) + '</div>' +
       '<div class="card-spec">' + esc([...new Set([r.cpu, r.gpu])].filter(Boolean).join(' · ')) + '</div></div>' +
       metricBox + '</div>' +
@@ -521,7 +524,7 @@
     const listOnly = !!state.q || state.page === 'all';
     const input = document.getElementById('q');
     const before = input.getBoundingClientRect().top;
-    const ctx = { DB, tUnit, tSeries, metricFullLabel, gpuGroupOf, thumb, dispName, fullName, cmpButton, toggleCompare, openRank };
+    const ctx = { DB, tUnit, tSeries, metricFullLabel, gpuGroupOf, thumb, picNote, dispName, fullName, cmpButton, toggleCompare, openRank };
 
     document.getElementById('homeTitle').textContent = t(state.page === 'all' ? 'navAll' : listOnly ? 'heroTitle' : 'needTitle');
     document.getElementById('homeDesc').textContent = t(listOnly ? 'heroDesc' : 'needDesc');

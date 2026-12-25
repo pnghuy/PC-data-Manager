@@ -14,7 +14,7 @@ Dữ liệu không nằm trong repo này. App đọc hai file ở gốc repo **`
 | File | Nội dung | Ai sửa |
 |---|---|---|
 | `kho.json` | Kho máy và điểm: `devices{id:{name,cpu,gpu,type,measured,chipOnly?,scores{testId:[...]}}}` | Chart Studio (hoặc PR vào tinhte-charts) |
-| `laptops.json` | Thông tin thêm theo id máy: `test_date`, `review_url`, `image_url`, `ram`, `display{}`, `battery{}`, `price`, `hidden`, `show`, `ref_scores[]` | PR vào tinhte-charts |
+| `laptops.json` | Thông tin thêm theo id máy: `test_date`, `review_url`, `image_url`, `image_note` (chú thích hiện trên ảnh khi không phải ảnh Tinh tế chụp đúng máy đó), `ram`, `display{}`, `battery{}`, `price`, `hidden`, `show`, `ref_scores[]` | PR vào tinhte-charts |
 
 - Thứ tự tải: raw.githubusercontent → jsDelivr → bộ đệm trình duyệt → `data/kho-snapshot.js` (cập nhật bằng `npm run sync-data`).
 - Id bài test phải trùng với `TESTS` của Chart Studio, khai báo trong `js/schema.js` (`LAB.TESTS`). Thêm bài mới ở Chart Studio thì thêm vào đây cùng id.

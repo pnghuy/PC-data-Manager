@@ -456,6 +456,7 @@
         date: parseDate(raw.test_date),
         dateLabel: dateLabelOf(raw.test_date),
         image: safeUrl(raw.image_url),
+        imageNote: raw.image_note || '',
         review: safeUrl(raw.review_url),
         notes: raw.notes || '',
         price: raw.price || '',

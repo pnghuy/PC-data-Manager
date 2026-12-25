@@ -21,9 +21,10 @@ Luật chung của repo xem ở `AGENTS.md`.
   - Đã deploy thử nghiệm trên GitHub Pages (`https://pnghuy.github.io/PC-data-Manager/`) qua workflow `.github/workflows/deploy-pages.yml`
   - Trang đầu mới (PR #21, đã merge): ảnh lớn máy vừa test, chọn theo nhu cầu, bản đồ hiệu năng (`js/lab-hero.js`, `js/lab-map.js`); đọc `ref_scores` của tinhte-charts (PR #16, đã merge)
 - **PR đang mở:**
-  - `thu-vien-anh` (Claude): phần 2 Interactive Tech Lab, trang thư viện máy `#/may`
+  - `thu-vien-anh` (Claude): phần 2 Interactive Tech Lab, trang thư viện máy `#/may`; đọc trường mới `image_note` của laptops.json
+  - tinhte-charts `anh-razer-scar` (Claude): ảnh Razer Blade 16 (ảnh hãng, ghi "Ảnh: Razer") và Strix SCAR 18 2025 (anh đồng ý dùng ảnh bản 2026, ghi "Ảnh bản 2026"). `data/kho-snapshot.js` ở nhánh trên đã gồm 2 ảnh này
 - **Chưa làm:**
-  - Ảnh của 4 máy: Dell XPS 14, Razer Blade 16, Strix SCAR 18 2025, ThinkPad T14 Gen 7 (chờ anh gửi)
+  - Ảnh của 2 máy: Dell XPS 14, ThinkPad T14 Gen 7 (chờ anh gửi)
   - Link bài review (`review_url`) của một số máy trong `laptops.json`
   - Gắn tên miền riêng sau khi hoàn thiện ảnh máy
   - Phần 3 và 4 của giao diện "Interactive Tech Lab" (xem mục 4 "Việc tiếp theo")
@@ -43,7 +44,7 @@ Luật chung của repo xem ở `AGENTS.md`.
 
 ## Việc tiếp theo (theo thứ tự)
 
-1. **Ảnh 4 máy còn thiếu** (Dell XPS 14, Razer Blade 16, Strix SCAR 18 2025, ThinkPad T14 Gen 7): khi anh gửi ảnh thì thêm `image_url` vào `laptops.json`.
+1. **Ảnh 2 máy còn thiếu** (Dell XPS 14, ThinkPad T14 Gen 7): khi anh gửi ảnh thì thêm `image_url` vào `laptops.json`.
 2. **Gắn tên miền riêng & public chính thức** (anh chưa chọn tên miền, đừng hỏi lại)
    - Sau khi giao diện, logo và ảnh máy đã chỉn chu, gắn tên miền riêng (Cloudflare Pages hoặc GitHub Pages, xem mục 5 `README.md`).
 3. **(Chờ dữ liệu) Geekbench cắm sạc và chạy pin**
@@ -57,7 +58,7 @@ Luật chung của repo xem ở `AGENTS.md`.
    - Khác mockup ở phần 1: chỉ 3 màu GPU để người mù màu phân biệt được, chấm rỗng là máy có điểm tham khảo, bỏ khối "Top 6" và "Kỷ lục" vì trùng phần chọn theo nhu cầu và bảng xếp hạng.
    - Anh chọn thiết kế này ngày 2026-12-25 (ghép "ảnh lớn" và "theo nhu cầu"). **Không làm giao diện giống The Verge** (khối màu phẳng lớn, chữ siêu đậm, màu bạc hà): anh đã loại hướng đó vì sợ bị nói bắt chước. Phần 2 đến 4 giữ cùng phong cách với trang đầu.
    - Muốn đổi hoặc thêm nhu cầu thì sửa `NEEDS` trong `js/lab-hero.js`; mỗi nhu cầu gắn với một bài test, chỉ tính số tự đo, cần ít nhất 3 máy.
-   - Ảnh lớn tự lấy máy có `test_date` mới nhất và có `image_url`.
+   - Ảnh lớn tự lấy máy có `test_date` mới nhất và có `image_url`, bỏ qua máy có `image_note`.
 
 ## Việc đang làm dở
 

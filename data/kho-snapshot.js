@@ -2207,6 +2207,8 @@ LAB.META_SNAPSHOT = {
   "notes": "GB6 đa nhân 16960 là điểm tham khảo Tom's Guide (https://www.tomsguide.com/computing/gaming-laptops/asus-rog-zephyrus-g16-2026-review, bản RTX 5080, cùng Ultra 9 386H). Số cũ 9589 nhập nhầm từ PCMark 10."
  },
  "razer-blade-16-ryzen-ai-9-hx-370-rtx-5090-175w-laptop": {
+  "image_url": "https://raw.githubusercontent.com/pnghuy/tinhte-charts/main/images/razer-blade-16-2025.jpg",
+  "image_note": "Ảnh: Razer",
   "ref_scores": [
    "geekbench-6.da-nhan"
   ],
@@ -2312,6 +2314,10 @@ LAB.META_SNAPSHOT = {
  },
  "macbook-air-m5-laptop": {
   "image_url": "https://photo2.tinhte.vn/data/attachment-files/2026/04/8997996_tinhte-tu-unbox-macbook-air-m5-9.jpg"
+ },
+ "strix-scar-18-2025-core-ultra-9-275hx-rtx-5090-175w-laptop": {
+  "image_url": "https://photo2.tinhte.vn/data/attachment-files/2026/07/9068569_review-rog-strix-scar-18-2026-pnghuy-tinhte-38.jpg",
+  "image_note": "Ảnh bản 2026"
  },
  "strix-scar-18-2024-core-i9-14900hx-rtx-4090-175w-laptop": {
   "image_url": "https://photo2.tinhte.vn/data/attachment-files/2024/01/8233826_trainghiem-ROG-Strix-SCAR-18-2024-tinhte15.jpg"
