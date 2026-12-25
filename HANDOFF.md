@@ -21,10 +21,10 @@ Luật chung của repo xem ở `AGENTS.md`.
   - Đã deploy thử nghiệm trên GitHub Pages (`https://pnghuy.github.io/PC-data-Manager/`) qua workflow `.github/workflows/deploy-pages.yml`
   - Trang đầu mới (PR #21, đã merge): ảnh lớn máy vừa test, chọn theo nhu cầu, bản đồ hiệu năng (`js/lab-hero.js`, `js/lab-map.js`); đọc `ref_scores` của tinhte-charts (PR #16, đã merge)
   - Thư viện máy `#/may` ảnh ngang 16:10 (PR #22, đã merge); đọc trường `image_note` của laptops.json
+  - Ảnh Razer Blade 16 (ảnh hãng, ghi "Ảnh: Razer") và Strix SCAR 18 2025 (anh đồng ý dùng ảnh bản 2026, ghi "Ảnh bản 2026"): tinhte-charts PR #17, đã merge
   - Đấu tay đôi ở trang So sánh khi chọn đúng 2 máy, tải kết quả thành PNG (`js/duel.js`, PR #23, đã merge)
 - **PR đang mở:**
   - `trang-may-anh-lon` (Claude): phần 4 Interactive Tech Lab, đầu trang máy với ảnh lớn.
-  - tinhte-charts `anh-razer-scar` (Claude): ảnh Razer Blade 16 (ảnh hãng, ghi "Ảnh: Razer") và Strix SCAR 18 2025 (anh đồng ý dùng ảnh bản 2026, ghi "Ảnh bản 2026"). `data/kho-snapshot.js` đã gồm 2 ảnh này
 - **Chưa làm:**
   - Ảnh của 2 máy: Dell XPS 14, ThinkPad T14 Gen 7 (chờ anh gửi)
   - Link bài review (`review_url`) của một số máy trong `laptops.json`
@@ -54,7 +54,7 @@ Luật chung của repo xem ở `AGENTS.md`.
    - [x] Phần 1: trang đầu gồm ảnh lớn máy vừa test, chọn theo nhu cầu, bản đồ hiệu năng, bảng xếp hạng (PR #21, đã merge)
    - [x] Phần 2: thư viện ảnh ngang 16:10 (PR #22, đã merge). Trang riêng `#/may` (`state.page = 'all'` trong `js/app.js`), menu "Tất cả máy" trỏ vào đây; dùng chung bộ lọc, tìm kiếm, sắp xếp với trang đầu
    - [x] Phần 3: đấu tay đôi 1v1 + xuất PNG (PR #23, đã merge). Hiện ở trang So sánh khi chọn đúng 2 máy; mỗi bài tính một lần theo điểm chính, chênh dưới 1% là hoà, bài có điểm tham khảo không tính vào tỉ số
-   - [x] Phần 4: trang máy ảnh lớn (nhánh `trang-may-anh-lon`, chờ anh merge). Ảnh 16:10 cạnh tên và cấu hình chính; nút "Đấu với…" chọn máy có điểm sát nhất (`LAB.duel.rival`); máy chưa có ảnh thì bỏ khung ảnh. Hạng ở trang máy giờ khớp bảng xếp hạng: chỉ đếm máy có trang riêng, đồng điểm thì đồng hạng
+   - [x] Phần 4: trang máy ảnh lớn (PR #24, chờ anh merge). Ảnh 16:10 cạnh tên và cấu hình chính; nút "Đấu với…" chọn máy có điểm sát nhất (`LAB.duel.rival`); máy chưa có ảnh thì bỏ khung ảnh. Hạng ở trang máy giờ khớp bảng xếp hạng: chỉ đếm máy có trang riêng, đồng điểm thì đồng hạng
    - File mockup trong `docs/` đã xoá vì làm xong cả 4 phần, cần xem lại thì tìm trong lịch sử git.
    - Khác mockup ở phần 1: chỉ 3 màu GPU để người mù màu phân biệt được, chấm rỗng là máy có điểm tham khảo, bỏ khối "Top 6" và "Kỷ lục" vì trùng phần chọn theo nhu cầu và bảng xếp hạng.
    - Anh chọn thiết kế này ngày 2026-12-25 (ghép "ảnh lớn" và "theo nhu cầu"). **Không làm giao diện giống The Verge** (khối màu phẳng lớn, chữ siêu đậm, màu bạc hà): anh đã loại hướng đó vì sợ bị nói bắt chước. Mọi trang giữ cùng phong cách với trang đầu.
