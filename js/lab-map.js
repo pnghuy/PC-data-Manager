@@ -1,8 +1,5 @@
 /*
- * Phần "Phòng Lab" ở đầu trang chủ (nằm trên bảng xếp hạng):
- * - Bản đồ hiệu năng 2 trục: mỗi chấm là một máy Tinh tế đã test
- * - Máy mới test nhất
- * - Kỷ lục phòng Lab (chỉ tính số Tinh tế tự đo)
+ * Bản đồ hiệu năng ở trang chủ: 2 trục là hai bài test, mỗi chấm là một máy Tinh tế đã test.
  * Chấm rỗng là máy có ít nhất một trong hai điểm lấy từ nguồn ngoài ("ref_scores" trong laptops.json).
  * LAB.renderLabMap(el, ctx): ctx là các hàm dùng chung của js/app.js.
  */
@@ -27,15 +24,6 @@
     { id: 'dgpu', label: () => t('labGpuOther'), groups: ['rtx-40', 'rtx-30', 'dgpu-other'] },
     { id: 'igpu', label: () => t('labGpuIgpu'), groups: null },
   ];
-
-  const RECORDS = [
-    { key: 'cinebench-2024.da-nhan', label: () => 'CPU' },
-    { key: '3dmark-time-spy.score', label: () => t('catGpu') },
-    { key: 'procyon-battery.score', label: () => t('catBattery') },
-  ];
-
-  // Thứ tự ưu tiên khi chọn 3 điểm của máy mới test; thiếu bài nào thì lấy bài kế tiếp máy đó có số đo
-  const SPOT_TESTS = ['cinebench-2024', '3dmark-time-spy', '3dmark-steel-nomad', 'geekbench-6', 'geekbench-7', 'cinebench-2026', 'procyon-office', 'procyon-battery'];
 
   const state = { preset: PRESETS[0].id, kind: 'all', selected: null };
   let resizeObs = null;
@@ -77,71 +65,16 @@
     const chips = (l) => [l.raw.cpu, l.raw.gpu].filter(Boolean).join(' · ');
     const href = (l) => '#/may/' + encodeURIComponent(l.id);
 
-    /* ---------- Máy mới test ---------- */
-
-    const ownCharts = (l) => l.charts.filter((c) => !c.ref && !c.mainRef);
-    const newest = DB.laptops
-      .filter((l) => l.measured && l.date && ownCharts(l).length)
-      .sort((a, b) => b.date - a.date || ownCharts(b).length - ownCharts(a).length)[0];
-
-    function spotHtml(l) {
-      if (!l) return '';
-      const order = (c) => { const i = SPOT_TESTS.indexOf(c.testKey); return i < 0 ? SPOT_TESTS.length : i; };
-      const own = ownCharts(l);
-      const stats = own.slice().sort((a, b) => order(a) - order(b) || a.title.length - b.title.length).slice(0, 3).map((c) => {
-        const i = c.series.length - 1;
-        const v = c.items.find((it) => it.highlight).values[i];
-        const serie = c.series.length > 1 ? ' ' + ctx.tSeries(c.series[i].key, c.series[i].label) : '';
-        return '<div><dt>' + esc(c.title + serie) + '</dt><dd><b>' + esc(U.fmtNumber(v, c.decimals)) + '</b> <small>' + esc(ctx.tUnit(c.unit)) + '</small></dd></div>';
-      }).join('');
-      return (
-        '<section class="lab-spot">' +
-        ctx.thumb(l, 'lab-spot-img') +
-        '<div class="lab-spot-body">' +
-        '<div class="lab-kicker">' + esc(t('labNewest')) + ' · ' + esc(l.dateLabel) + ' · ' + esc(t('testsCount', { n: own.length })) + '</div>' +
-        '<h2><a href="' + href(l) + '">' + esc(ctx.dispName(l)) + '</a></h2>' +
-        '<div class="lab-sub">' + esc(chips(l)) + '</div>' +
-        '<dl class="lab-stats">' + stats + '</dl>' +
-        '</div></section>'
-      );
-    }
-
-    /* ---------- Kỷ lục ---------- */
-
-    function recordsHtml() {
-      const rows = RECORDS.map((r) => {
-        const m = DB.metrics[r.key];
-        const all = DB.laptops.filter((l) => l.measured && l.v[r.key] != null);
-        if (!m || all.length < 2) return '';
-        const top = all.reduce((a, b) => ((m.lowerBetter ? b.v[r.key] < a.v[r.key] : b.v[r.key] > a.v[r.key]) ? b : a));
-        return (
-          '<a class="lab-rec" href="' + href(top) + '">' +
-          '<span class="lab-rec-info"><small>' + esc(r.label()) + ' · ' + esc(labelOf(r.key)) + '</small>' +
-          '<b>' + esc(ctx.dispName(top)) + '</b></span>' +
-          '<span class="lab-rec-val"><b>' + esc(fmt(r.key, top.v[r.key])) + '</b> <small>' + esc(unitOf(r.key)) + '</small>' +
-          '<small class="lab-rec-n">' + esc(t('labOfN', { n: all.length })) + '</small></span></a>'
-        );
-      }).join('');
-      return rows ? '<section class="lab-recs"><h2>' + esc(t('labRecords')) + '</h2>' + rows + '</section>' : '';
-    }
-
-    /* ---------- Bản đồ ---------- */
-
-    const aside = spotHtml(newest) + recordsHtml();
-    if (!presets.length) {
-      el.innerHTML = aside ? '<div class="lab-aside lab-aside-only">' + aside + '</div>' : '';
-      return;
-    }
+    if (!presets.length) { el.innerHTML = ''; return; }
 
     el.innerHTML =
       '<section class="lab-map" aria-label="' + esc(t('labMapTitle')) + '">' +
-      '<div class="lab-map-head"><div><div class="lab-kicker">' + esc(t('labMapTitle')) + '</div><h2 id="labAxes"></h2></div>' +
+      '<div class="lab-map-head"><div><h2>' + esc(t('labMapTitle')) + '</h2><p id="labAxes"></p></div>' +
       '<div class="lab-presets" role="group" aria-label="' + esc(t('labPresetAria')) + '"></div></div>' +
       '<div class="lab-legend" role="group" aria-label="' + esc(t('gpuFilterAria')) + '"></div>' +
       '<div class="lab-plot"></div>' +
       '<div class="lab-dock"></div>' +
-      '</section>' +
-      '<div class="lab-aside">' + aside + '</div>';
+      '</section>';
 
     const plot = el.querySelector('.lab-plot');
     const dock = el.querySelector('.lab-dock');

@@ -7,7 +7,7 @@ Luật chung của repo xem ở `AGENTS.md`.
 
 ## Trạng thái hiện tại
 
-- **Cập nhật lần cuối:** 2026-12-23, Claude
+- **Cập nhật lần cuối:** 2026-12-25, Claude
 - **`main` đang có:**
   - App đọc `kho.json` và `laptops.json` của tinhte-charts, hiện 51 máy
   - Giao diện public chuẩn màu & phong cách Tinhte.vn (`#0768ea`, mặc định Light mode, Dark mode xám than `#18191a`) + Logo Phương án A (PR #9)
@@ -20,7 +20,7 @@ Luật chung của repo xem ở `AGENTS.md`.
   - Cải thiện UX cho member (PR #18, đã merge): thu gọn cột trái Bảng xếp hạng (42 → 31 dòng) kèm thanh chuyển series `.lb-series` và tự ẩn bài 0 máy / tự chọn bài có điểm cho cả 9/9 hãng; thêm tab lọc `Màn hình` (19 máy) & `Pin` (22 máy); thêm 2 ô lọc nhanh dòng chip CPU (`cpuGroupOf`) & GPU (`gpuGroupOf`) đồng bộ 4 chiều + URL hash (`cpu=...`, `gpu=...`) + nút `Xoá lọc`; đủ 148/148 key cho 6 ngôn ngữ.
   - Đã deploy thử nghiệm trên GitHub Pages (`https://pnghuy.github.io/PC-data-Manager/`) qua workflow `.github/workflows/deploy-pages.yml`
 - **PR đang mở:**
-  - `ban-do-lab-trang-dau` (Claude): phần 1 Interactive Tech Lab, file mới `js/lab-map.js`; sửa lỗi trang chủ cuộn ngang trên điện thoại
+  - `ban-do-lab-trang-dau` (Claude): phần 1 Interactive Tech Lab (trang đầu mới), file mới `js/lab-hero.js` và `js/lab-map.js`; sửa lỗi trang chủ cuộn ngang trên điện thoại
   - tinhte-charts `ref-scores-gb6` (Claude): đánh dấu GB6 đa nhân tham khảo của 4 máy bằng trường mới `ref_scores`. `data/kho-snapshot.js` ở nhánh trên đã gồm trường này
 - **Chưa làm:**
   - Ảnh của 4 máy: Dell XPS 14, Razer Blade 16, Strix SCAR 18 2025, ThinkPad T14 Gen 7 (chờ anh gửi)
@@ -49,12 +49,15 @@ Luật chung của repo xem ở `AGENTS.md`.
 3. **(Chờ dữ liệu) Geekbench cắm sạc và chạy pin**
    - Chỉ làm khi `kho.json` có điểm đo lúc chạy pin, ví dụ thêm id bài test `geekbench-7-battery` ở Chart Studio.
 4. **Nâng cấp giao diện "Interactive Tech Lab"** (anh chốt làm cả 4 phần ngày 2026-12-23, lần lượt, mỗi phần một PR). **Claude đang làm, Antigravity đừng làm trùng.**
-   - [x] Phần 1: bản đồ hiệu năng + máy vừa test + kỷ lục ở trang đầu (nhánh `ban-do-lab-trang-dau`, chờ anh merge)
+   - [x] Phần 1: trang đầu gồm ảnh lớn máy vừa test, chọn theo nhu cầu, bản đồ hiệu năng, bảng xếp hạng (nhánh `ban-do-lab-trang-dau`, chờ anh merge)
    - [ ] Phần 2: thư viện ảnh ngang 16:10
    - [ ] Phần 3: đấu tay đôi 1v1 + xuất PNG
    - [ ] Phần 4: trang máy ảnh lớn
    - Mockup tham khảo: `docs/mockup-interactive-tech-lab.html` (không vào `dist/`, xoá sau khi xong cả 4 phần). Viết lại bằng CSS sẵn có, không dùng Tailwind.
-   - Khác mockup ở phần 1: chỉ 3 màu GPU để người mù màu phân biệt được, chấm rỗng là máy có điểm tham khảo, bỏ khối "Top 6" vì trùng bảng xếp hạng ngay dưới.
+   - Khác mockup ở phần 1: chỉ 3 màu GPU để người mù màu phân biệt được, chấm rỗng là máy có điểm tham khảo, bỏ khối "Top 6" và "Kỷ lục" vì trùng phần chọn theo nhu cầu và bảng xếp hạng.
+   - Anh chọn thiết kế này ngày 2026-12-25 (ghép "ảnh lớn" và "theo nhu cầu"). **Không làm giao diện giống The Verge** (khối màu phẳng lớn, chữ siêu đậm, màu bạc hà): anh đã loại hướng đó vì sợ bị nói bắt chước. Phần 2 đến 4 giữ cùng phong cách với trang đầu.
+   - Muốn đổi hoặc thêm nhu cầu thì sửa `NEEDS` trong `js/lab-hero.js`; mỗi nhu cầu gắn với một bài test, chỉ tính số tự đo, cần ít nhất 3 máy.
+   - Ảnh lớn tự lấy máy có `test_date` mới nhất và có `image_url`.
 
 ## Việc đang làm dở
 
@@ -129,4 +132,5 @@ Muốn làm việc khác thì thay nửa sau của câu bằng việc cụ thể
 | 2026-12-23 | Antigravity | PR #18: Nhóm 2 UX — thu gọn cột trái Bảng xếp hạng (42 → 31 dòng, tab chuyển series, tự chọn bài có điểm cho cả 9/9 hãng), thêm tab lọc Màn hình (19) & Pin (22), bộ lọc nhanh dòng chip CPU/GPU đồng bộ 4 chiều + nút Xoá lọc |
 | 2026-12-23 | Antigravity | Cập nhật HANDOFF.md cho Claude sau khi merge PR #18 và ghi nhận bối cảnh mockup Interactive Tech Lab |
 | 2026-12-23 | Antigravity | Đưa bản mockup Interactive Tech Lab lên docs/mockup-interactive-tech-lab.html và cập nhật HANDOFF.md cho Claude |
+| 2026-12-25 | Claude | Trang đầu mới (vẫn trong PR #21): ảnh lớn máy vừa test + dải 6 máy, "Anh em cần laptop để làm gì?" với 4 nhu cầu, bỏ khối Kỷ lục |
 | 2026-12-23 | Claude | Interactive Tech Lab phần 1: bản đồ hiệu năng, máy vừa test, kỷ lục ở trang đầu; thêm `ref_scores` (tinhte-charts) để điểm tham khảo của máy tự đo không vào xếp hạng; sửa cuộn ngang trên điện thoại |

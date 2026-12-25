@@ -96,6 +96,7 @@
 
   function route() {
     const { parts, params } = parseHash();
+    setHero(false);
     if (parts[0] === 'may' && parts[1]) {
       renderDetail(decodeURIComponent(parts[1]));
       renderTray();
@@ -374,8 +375,7 @@
       syncStatus +
       issuesBox +
       '<section class="page-head">' +
-      '<div class="page-title"><h1>' + esc(t('heroTitle')) + '</h1>' +
-      '<p>' + esc(t('heroDesc')) + '</p></div>' +
+      '<div class="page-title"><h1 id="homeTitle"></h1><p id="homeDesc"></p></div>' +
       '<label class="search">' +
       '<svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><path d="m19 19-4-4m0-7A7 7 0 1 1 1 8a7 7 0 0 1 14 0Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>' +
       '<input id="q" type="search" autocomplete="off" placeholder="' + esc(t('searchPh')) + '" value="' +
@@ -383,7 +383,9 @@
       '">' +
       '</label>' +
       '</section>' +
+      '<div class="needs" id="needs"></div>' +
       '<div class="lab" id="lab"></div>' +
+      '<h2 class="home-h2" id="rankTitle">' + esc(t('viewRank')) + '</h2>' +
       '<div class="filter-chips" id="catChips"></div>' +
       '<div class="brand-chips" id="brandChips" aria-label="' + esc(t('filterBrandAria')) + '"></div>' +
       '<div class="toolbar">' +
@@ -498,13 +500,49 @@
     updateResults();
   }
 
-  // Bản đồ hiệu năng, máy mới test và kỷ lục. Đang tìm kiếm thì ẩn để kết quả nằm ngay dưới ô tìm.
+  // Ảnh lớn đầu trang nằm ngoài khung nội dung, thanh trên cùng đè lên ảnh khi chưa cuộn
+  const heroEl = document.getElementById('hero');
+  function setHero(on) {
+    heroEl.hidden = !on;
+    document.body.classList.toggle('has-hero', on);
+  }
+  const syncTopbar = () => document.body.classList.toggle('scrolled', window.scrollY > 40);
+  window.addEventListener('scroll', syncTopbar, { passive: true });
+  syncTopbar();
+
+  // Ảnh lớn, chọn theo nhu cầu và bản đồ. Đang tìm kiếm thì ẩn hết để kết quả nằm ngay dưới ô tìm.
   function renderLab() {
-    const el = document.getElementById('lab');
-    if (!el) return;
-    el.hidden = !!state.q;
-    if (el.hidden || el.childElementCount) return;
-    LAB.renderLabMap(el, { DB, tUnit, tSeries, metricFullLabel, gpuGroupOf, thumb, dispName, fullName, cmpButton, toggleCompare });
+    const lab = document.getElementById('lab');
+    const needs = document.getElementById('needs');
+    if (!lab || !needs) return;
+    const searching = !!state.q;
+    const input = document.getElementById('q');
+    const before = input.getBoundingClientRect().top;
+    const ctx = { DB, tUnit, tSeries, metricFullLabel, gpuGroupOf, thumb, dispName, fullName, cmpButton, toggleCompare, openRank };
+
+    document.getElementById('homeTitle').textContent = t(searching ? 'heroTitle' : 'needTitle');
+    document.getElementById('homeDesc').textContent = t(searching ? 'heroDesc' : 'needDesc');
+    lab.hidden = needs.hidden = searching;
+    document.getElementById('rankTitle').hidden = searching;
+    if (searching) {
+      setHero(false);
+    } else {
+      setHero(LAB.renderLabHero(heroEl, ctx));
+      if (!needs.childElementCount) LAB.renderLabNeeds(needs, ctx);
+      if (!lab.childElementCount) LAB.renderLabMap(lab, ctx);
+    }
+    // Ẩn/hiện ảnh lớn làm trang dời chỗ: giữ ô tìm đứng yên dưới tay người đang gõ
+    if (document.activeElement === input) window.scrollBy(0, input.getBoundingClientRect().top - before);
+  }
+
+  // Mở bảng xếp hạng của một bài test, bỏ các bộ lọc đang chọn
+  function openRank(key) {
+    state.category = state.brand = state.cpu = state.gpu = 'all';
+    state.view = 'rank';
+    state.rankMetric = key;
+    history.replaceState(null, '', homeHash());
+    renderHome();
+    document.getElementById('rankTitle').scrollIntoView({ block: 'start' });
   }
 
   // Cập nhật chéo số lượng máy trên thanh Danh mục, Hãng, CPU và GPU (không giật trang)
