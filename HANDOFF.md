@@ -26,7 +26,7 @@ Luật chung của repo xem ở `AGENTS.md`.
   - Trang máy ảnh lớn 16:10 (PR #24, đã merge): nút "Đấu với…" chọn đối thủ sát điểm nhất (`LAB.duel.rival`), đồng hạng khớp bảng xếp hạng, xoá `docs/mockup-interactive-tech-lab.html`
 - **PR đang mở:** không có.
 - **Chưa làm:**
-  - Ảnh của 2 máy: Dell XPS 14, ThinkPad T14 Gen 7 (chờ anh gửi)
+  - Chuyển 2 ảnh cuối (Dell XPS 14, ThinkPad T14 Gen 7) từ `docs/images/` sang `tinhte-charts/images/` + `laptops.json`, rồi chạy `npm run sync-data` và xoá `docs/images/`
   - Link bài review (`review_url`) của một số máy trong `laptops.json`
   - Gắn tên miền riêng sau khi hoàn thiện ảnh máy
 
@@ -45,7 +45,13 @@ Luật chung của repo xem ở `AGENTS.md`.
 
 ## Việc tiếp theo (theo thứ tự)
 
-1. **Ảnh 2 máy còn thiếu** (Dell XPS 14, ThinkPad T14 Gen 7): khi anh gửi ảnh thì thêm `image_url` vào `laptops.json`.
+1. **Ảnh 2 máy còn thiếu (Dell XPS 14, ThinkPad T14 Gen 7) — đã xử lý sẵn, chờ chuyển sang `tinhte-charts`:**
+   - Do môi trường Antigravity chỉ có quyền push `PC-data-Manager` (push sang `tinhte-charts` bị 403), 2 ảnh đã cắt chuẩn 16:10 được đặt tạm trong `docs/images/` (`scripts/build.mjs` không đóng gói `docs/` nên không ảnh hưởng bản live):
+     - `docs/images/thinkpad-t14-gen-7-2026.jpg` (`832×520`, 48 KB — ảnh PNG trong suốt anh gửi đặt trên nền studio xám nhẹ)
+     - `docs/images/dell-xps-14-2026.jpg` (`1392×870`, 222 KB — cắt con bên trái từ ảnh `pnghuy` chụp, giữ nguyên pixel máy, xoá góc máy bên phải và mở rộng nền bê-tông cùng ảnh)
+   - Claude (hoặc anh) chuyển 2 file sang `tinhte-charts/images/`, thêm 2 mục sau vào `tinhte-charts/laptops.json`, rồi chạy `npm run sync-data` cập nhật `data/kho-snapshot.js` và xoá thư mục `docs/images/`:
+     - `"thinkpad-t14-gen-7-ultra-x7-358h-laptop": {"image_url": "https://raw.githubusercontent.com/pnghuy/tinhte-charts/main/images/thinkpad-t14-gen-7-2026.jpg", "image_note": "Ảnh: Lenovo"}`
+     - `"dell-xps-14-ultra-x7-358h-laptop": {"image_url": "https://raw.githubusercontent.com/pnghuy/tinhte-charts/main/images/dell-xps-14-2026.jpg"}`
 2. **Gắn tên miền riêng & public chính thức** (anh chưa chọn tên miền, đừng hỏi lại)
    - Sau khi giao diện, logo và ảnh máy đã chỉn chu, gắn tên miền riêng (Cloudflare Pages hoặc GitHub Pages, xem mục 5 `README.md`).
 3. **(Chờ dữ liệu) Geekbench cắm sạc và chạy pin**
@@ -134,6 +140,7 @@ Muốn làm việc khác thì thay nửa sau của câu bằng việc cụ thể
 | 2026-12-23 | Antigravity | PR #18: Nhóm 2 UX — thu gọn cột trái Bảng xếp hạng (42 → 31 dòng, tab chuyển series, tự chọn bài có điểm cho cả 9/9 hãng), thêm tab lọc Màn hình (19) & Pin (22), bộ lọc nhanh dòng chip CPU/GPU đồng bộ 4 chiều + nút Xoá lọc |
 | 2026-12-23 | Antigravity | Cập nhật HANDOFF.md cho Claude sau khi merge PR #18 và ghi nhận bối cảnh mockup Interactive Tech Lab |
 | 2026-12-23 | Antigravity | Đưa bản mockup Interactive Tech Lab lên docs/mockup-interactive-tech-lab.html và cập nhật HANDOFF.md cho Claude |
+| 2026-12-26 | Antigravity | Xử lý 2 ảnh cuối (ThinkPad T14 Gen 7 nền studio 832×520 ghi "Ảnh: Lenovo"; Dell XPS 14 cắt con trái từ ảnh `pnghuy` 1392×870), đặt tạm tại `docs/images/` và cập nhật `HANDOFF.md` chờ chuyển sang `tinhte-charts` |
 | 2026-12-26 | Antigravity | Rà soát toàn bộ Interactive Tech Lab (PR #21–#24) trên desktop & điện thoại: sửa crash nhãn bản đồ trên màn hình hẹp (`js/lab-map.js`), sửa tràn ngang `.topbar` trên điện thoại (`assets/style.css`), thêm `duel.js`/`lab-hero.js`/`lab-map.js` vào `scripts/build.mjs`, cập nhật `HANDOFF.md` |
 | 2026-12-26 | Claude | Interactive Tech Lab phần 4: đầu trang máy với ảnh lớn, nút đấu với máy sát điểm nhất, sửa thứ hạng trang máy lệch với bảng xếp hạng; xoá file mockup |
 | 2026-12-26 | Claude | Interactive Tech Lab phần 3: đấu tay đôi ở trang So sánh (`js/duel.js`), tải ảnh PNG kết quả (`LAB.exportDuelPNG`) |
