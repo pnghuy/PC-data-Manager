@@ -1420,6 +1420,25 @@
     renderList();
   }
 
+  function downloadDuel(btn, list, duel, ctx) {
+    const [a, b] = list;
+    const side = (l) => ({ name: fullName(l), chip: [...new Set([l.raw.cpu, l.raw.gpu])].filter(Boolean).join(' · ') });
+    btn.disabled = true;
+    btn.textContent = t('dlCreating');
+    LAB.exportDuelPNG({
+      title: t('duelTitle'),
+      basis: duel.n ? t('duelBasis', { n: duel.n }) : t('duelNone'),
+      a: side(a), b: side(b), winA: duel.winA, winB: duel.winB,
+      rows: duel.rows.map((r) => Object.assign({}, r, LAB.duel.rowLabel(r, ctx), { a: U.fmtNumber(r.a, r.ch.decimals), b: U.fmtNumber(r.b, r.ch.decimals) })),
+    }, {
+      footer: DB.index.commitDate ? t('sourceUpdated', { d: U.fmtDate(U.parseDate(DB.index.commitDate)) }) : '',
+      filename: 'tinhte-dau-tay-doi-' + U.slugify(a.name + ' vs ' + b.name),
+      refLabel: t('refShort'),
+    })
+      .catch((e) => { console.error(e); alert('PNG error: ' + e.message); })
+      .finally(() => { btn.disabled = false; btn.textContent = t('duelPng'); });
+  }
+
   function renderCompare() {
     RENDERED = [];
     const list = state.compare.map((id) => DB.byId[id]).filter(Boolean);
@@ -1454,8 +1473,10 @@
     }
     document.title = list.map((l) => fullName(l)).join(' vs ') + ' – ' + LAB.CONFIG.siteName;
 
-    // Đầu trang: mỗi máy một cột
-    const heads = list
+    // Đúng 2 máy thì đầu trang là khung đấu tay đôi, từ 3 máy thì mỗi máy một cột
+    const duelCtx = { DB, tUnit, tSeries, dispName, fullName, picNote };
+    const duel = list.length === 2 ? LAB.duel.build(list[0], list[1]) : null;
+    const heads = duel ? '' : list
       .map(
         (l) =>
           '<div class="cmp-head">' +
@@ -1612,12 +1633,14 @@
 
     app.innerHTML =
       '<a class="back" href="' + homeHash() + '">' + esc(t('backAll')) + '</a>' +
-      '<section class="cmp-top"><h1>' + esc(t('cmpHeading', { n: list.length })) + '</h1>' +
-      '<div class="actions"><button class="btn" type="button" id="copyLink">' + esc(t('cmpCopyLink')) + '</button>' +
+      '<section class="cmp-top"><h1>' + esc(duel ? t('duelTitle') : t('cmpHeading', { n: list.length })) + '</h1>' +
+      '<div class="actions">' + (duel && duel.rows.length ? '<button class="btn btn-primary" type="button" id="duelPng">' + esc(t('duelPng')) + '</button>' : '') +
+      '<button class="btn" type="button" id="copyLink">' + esc(t('cmpCopyLink')) + '</button>' +
       (list.length < CMP_MAX ? '<button class="btn" type="button" id="toggleCmpPicker">' + esc(t('cmpAddMore')) + '</button>' : '') +
       '</div></section>' +
-      '<div class="cmp-heads" style="--cols:' + cols + '">' + heads + '</div>' +
+      (duel ? '' : '<div class="cmp-heads" style="--cols:' + cols + '">' + heads + '</div>') +
       renderComparePicker(list, false) +
+      (duel ? LAB.duel.html(list[0], list[1], duel, duelCtx) : '') +
       '<nav class="toc">' + toc.join('') + '</nav>' +
       scoreTable +
       '<section class="panel" id="sec-specs"><h2>' + esc(t('cmpSpecs')) + '</h2><div class="cmp-table-wrap"><table class="cmp-table" style="--cols:' + cols + '">' +
@@ -1634,6 +1657,16 @@
         renderTray();
       };
     });
+    app.querySelectorAll('[data-swap]').forEach((sel) => {
+      sel.onchange = () => {
+        state.compare = state.compare.map((id) => (id === sel.dataset.swap ? sel.value : id));
+        history.replaceState(null, '', compareHash(state.compare));
+        renderCompare();
+        renderTray();
+      };
+    });
+    const pngBtn = document.getElementById('duelPng');
+    if (pngBtn) pngBtn.onclick = () => downloadDuel(pngBtn, list, duel, duelCtx);
     bindComparePicker();
     bindDetailCommon();
     window.scrollTo(0, 0);
