@@ -425,9 +425,12 @@
       const self = { name: deviceLabel(dev, t), values: (ref && dev.refScores && dev.refScores[tid] ? dev.refScores : dev.scores)[tid], highlight: true, ref, refVals: refValsOf(dev), measured: !ref };
       const items = [self].concat(pool.map((d) => ({ name: deviceLabel(d, t), values: d.scores[tid], highlight: false, ref: !d.measured, refVals: refValsOf(d), measured: d.measured, id: isCard(d) ? d.id : null })));
       items.sort((a, b) => (t.lowerBetter ? a.values[mainIdx] - b.values[mainIdx] : b.values[mainIdx] - a.values[mainIdx]));
-      // Thứ hạng chỉ tính trên các máy Tinh tế tự đo
-      const measuredItems = items.filter((it) => it.measured && !it.refVals[mainIdx]);
-      const rank = measuredItems.indexOf(self) >= 0 ? { rank: measuredItems.indexOf(self) + 1, total: measuredItems.length } : null;
+      // Thứ hạng chỉ tính trên các máy Tinh tế tự đo có trang riêng, để khớp với bảng xếp hạng ở trang đầu
+      const ranked = items.filter((it) => it.measured && !it.refVals[mainIdx] && (it === self || it.id));
+      const mine = self.values[mainIdx];
+      const rank = ranked.indexOf(self) >= 0
+        ? { rank: ranked.filter((it) => (t.lowerBetter ? it.values[mainIdx] < mine : it.values[mainIdx] > mine)).length + 1, total: ranked.length }
+        : null;
       return {
         testKey: tid, title: t.title, subtitle: t.sub || '', unit: t.unit || '', lowerBetter: t.lowerBetter,
         category: t.category, series: sk, items, rank, ref: !!ref, mainRef: self.refVals[mainIdx], decimals: null,
