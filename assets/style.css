@@ -732,13 +732,12 @@ body.has-tray { padding-bottom: 72px; }
   .need-card:not(:first-child) .need-info { display: block; }
   .need-card:not(:first-child) .need-val { display: block; margin-top: 2px; }
   .need-all { width: 100%; justify-content: center; }
-  .topnav { font-size: 13.5px; white-space: nowrap; }
-  .brand { font-size: 15px; gap: 7px; }
   .topbar-inner { gap: 8px; }
-  .topnav { gap: 7px; }
+  .topnav { gap: 6px; font-size: 13px; white-space: nowrap; flex-shrink: 0; }
+  .brand { min-width: 0; font-size: 14.5px; gap: 6px; }
   .lang-select { padding: 0; max-width: 52px; }
   .topnav a:first-child, .topnav a[target='_blank'] { display: none; }
-  .brand-text { white-space: nowrap; }
+  .brand-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .page-head { grid-template-columns: 1fr; gap: 14px; padding-top: 20px; }
   .toolbar-right { width: 100%; justify-content: space-between; }
   .hw-sel { flex: 1 1 calc(50% - 6px); max-width: none; }
@@ -789,4 +788,10 @@ body.has-tray { padding-bottom: 72px; }
   .tray-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .tray-chip { flex-shrink: 0; max-width: 220px; }
   body.has-tray { padding-bottom: 110px; }
+}
+@media (max-width: 370px) {
+  .brand-mark, .brand-mark svg { width: 24px; height: 24px; }
+  .brand { font-size: 13.5px; }
+  .topnav { gap: 5px; font-size: 12.5px; }
+  .lang-select { max-width: 48px; }
 }

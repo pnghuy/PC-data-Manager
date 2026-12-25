@@ -7,7 +7,7 @@ Luật chung của repo xem ở `AGENTS.md`.
 
 ## Trạng thái hiện tại
 
-- **Cập nhật lần cuối:** 2026-12-26, Claude
+- **Cập nhật lần cuối:** 2026-12-26, Antigravity
 - **`main` đang có:**
   - App đọc `kho.json` và `laptops.json` của tinhte-charts, hiện 51 máy
   - Giao diện public chuẩn màu & phong cách Tinhte.vn (`#0768ea`, mặc định Light mode, Dark mode xám than `#18191a`) + Logo Phương án A (PR #9)
@@ -23,8 +23,8 @@ Luật chung của repo xem ở `AGENTS.md`.
   - Thư viện máy `#/may` ảnh ngang 16:10 (PR #22, đã merge); đọc trường `image_note` của laptops.json
   - Ảnh Razer Blade 16 (ảnh hãng, ghi "Ảnh: Razer") và Strix SCAR 18 2025 (anh đồng ý dùng ảnh bản 2026, ghi "Ảnh bản 2026"): tinhte-charts PR #17, đã merge
   - Đấu tay đôi ở trang So sánh khi chọn đúng 2 máy, tải kết quả thành PNG (`js/duel.js`, PR #23, đã merge)
-- **PR đang mở:**
-  - `trang-may-anh-lon` (Claude): phần 4 Interactive Tech Lab, đầu trang máy với ảnh lớn.
+  - Trang máy ảnh lớn 16:10 (PR #24, đã merge): nút "Đấu với…" chọn đối thủ sát điểm nhất (`LAB.duel.rival`), đồng hạng khớp bảng xếp hạng, xoá `docs/mockup-interactive-tech-lab.html`
+- **PR đang mở:** không có.
 - **Chưa làm:**
   - Ảnh của 2 máy: Dell XPS 14, ThinkPad T14 Gen 7 (chờ anh gửi)
   - Link bài review (`review_url`) của một số máy trong `laptops.json`
@@ -50,11 +50,11 @@ Luật chung của repo xem ở `AGENTS.md`.
    - Sau khi giao diện, logo và ảnh máy đã chỉn chu, gắn tên miền riêng (Cloudflare Pages hoặc GitHub Pages, xem mục 5 `README.md`).
 3. **(Chờ dữ liệu) Geekbench cắm sạc và chạy pin**
    - Chỉ làm khi `kho.json` có điểm đo lúc chạy pin, ví dụ thêm id bài test `geekbench-7-battery` ở Chart Studio.
-4. **Nâng cấp giao diện "Interactive Tech Lab"** (anh chốt làm cả 4 phần ngày 2026-12-23, lần lượt, mỗi phần một PR). **Đã làm đủ 4 phần**, phần 4 còn chờ anh merge.
+4. **Nâng cấp giao diện "Interactive Tech Lab"** (anh chốt làm cả 4 phần ngày 2026-12-23, lần lượt, mỗi phần một PR). **Đã hoàn tất và merge đủ 4/4 phần.**
    - [x] Phần 1: trang đầu gồm ảnh lớn máy vừa test, chọn theo nhu cầu, bản đồ hiệu năng, bảng xếp hạng (PR #21, đã merge)
    - [x] Phần 2: thư viện ảnh ngang 16:10 (PR #22, đã merge). Trang riêng `#/may` (`state.page = 'all'` trong `js/app.js`), menu "Tất cả máy" trỏ vào đây; dùng chung bộ lọc, tìm kiếm, sắp xếp với trang đầu
    - [x] Phần 3: đấu tay đôi 1v1 + xuất PNG (PR #23, đã merge). Hiện ở trang So sánh khi chọn đúng 2 máy; mỗi bài tính một lần theo điểm chính, chênh dưới 1% là hoà, bài có điểm tham khảo không tính vào tỉ số
-   - [x] Phần 4: trang máy ảnh lớn (PR #24, chờ anh merge). Ảnh 16:10 cạnh tên và cấu hình chính; nút "Đấu với…" chọn máy có điểm sát nhất (`LAB.duel.rival`); máy chưa có ảnh thì bỏ khung ảnh. Hạng ở trang máy giờ khớp bảng xếp hạng: chỉ đếm máy có trang riêng, đồng điểm thì đồng hạng
+   - [x] Phần 4: trang máy ảnh lớn (PR #24, đã merge). Ảnh 16:10 cạnh tên và cấu hình chính; nút "Đấu với…" chọn máy có điểm sát nhất (`LAB.duel.rival`); máy chưa có ảnh thì bỏ khung ảnh. Hạng ở trang máy giờ khớp bảng xếp hạng: chỉ đếm máy có trang riêng, đồng điểm thì đồng hạng
    - File mockup trong `docs/` đã xoá vì làm xong cả 4 phần, cần xem lại thì tìm trong lịch sử git.
    - Khác mockup ở phần 1: chỉ 3 màu GPU để người mù màu phân biệt được, chấm rỗng là máy có điểm tham khảo, bỏ khối "Top 6" và "Kỷ lục" vì trùng phần chọn theo nhu cầu và bảng xếp hạng.
    - Anh chọn thiết kế này ngày 2026-12-25 (ghép "ảnh lớn" và "theo nhu cầu"). **Không làm giao diện giống The Verge** (khối màu phẳng lớn, chữ siêu đậm, màu bạc hà): anh đã loại hướng đó vì sợ bị nói bắt chước. Mọi trang giữ cùng phong cách với trang đầu.
@@ -134,6 +134,7 @@ Muốn làm việc khác thì thay nửa sau của câu bằng việc cụ thể
 | 2026-12-23 | Antigravity | PR #18: Nhóm 2 UX — thu gọn cột trái Bảng xếp hạng (42 → 31 dòng, tab chuyển series, tự chọn bài có điểm cho cả 9/9 hãng), thêm tab lọc Màn hình (19) & Pin (22), bộ lọc nhanh dòng chip CPU/GPU đồng bộ 4 chiều + nút Xoá lọc |
 | 2026-12-23 | Antigravity | Cập nhật HANDOFF.md cho Claude sau khi merge PR #18 và ghi nhận bối cảnh mockup Interactive Tech Lab |
 | 2026-12-23 | Antigravity | Đưa bản mockup Interactive Tech Lab lên docs/mockup-interactive-tech-lab.html và cập nhật HANDOFF.md cho Claude |
+| 2026-12-26 | Antigravity | Rà soát toàn bộ Interactive Tech Lab (PR #21–#24) trên desktop & điện thoại: sửa crash nhãn bản đồ trên màn hình hẹp (`js/lab-map.js`), sửa tràn ngang `.topbar` trên điện thoại (`assets/style.css`), thêm `duel.js`/`lab-hero.js`/`lab-map.js` vào `scripts/build.mjs`, cập nhật `HANDOFF.md` |
 | 2026-12-26 | Claude | Interactive Tech Lab phần 4: đầu trang máy với ảnh lớn, nút đấu với máy sát điểm nhất, sửa thứ hạng trang máy lệch với bảng xếp hạng; xoá file mockup |
 | 2026-12-26 | Claude | Interactive Tech Lab phần 3: đấu tay đôi ở trang So sánh (`js/duel.js`), tải ảnh PNG kết quả (`LAB.exportDuelPNG`) |
 | 2026-12-26 | Claude | Interactive Tech Lab phần 2: trang thư viện máy `#/may` với ảnh ngang 16:10; số bài test trên thẻ chỉ đếm bài tự đo |
