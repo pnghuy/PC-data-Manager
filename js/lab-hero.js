@@ -24,7 +24,7 @@
   ];
   let pickedNeed = NEEDS[0].key;
 
-  const chips = (l) => [l.raw.cpu, l.raw.gpu].filter(Boolean).join(' · ');
+  const chips = (l) => [...new Set([l.raw.cpu, l.raw.gpu])].filter(Boolean).join(' · ');
   const href = (l) => '#/may/' + encodeURIComponent(l.id);
   const ownCharts = (l) => l.charts.filter((c) => !c.ref && !c.mainRef);
 

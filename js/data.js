@@ -484,7 +484,8 @@
           }
         });
       });
-      l.testCount = charts.length;
+      // Máy tự đo chỉ đếm bài Tinh tế đo, không đếm bài tham khảo
+      l.testCount = charts.filter((c) => !l.measured || (!c.ref && !c.mainRef)).length;
       l.search = normalize([name, dev.name, l.brand, l.model, raw.cpu, raw.gpu, raw.display_panel].concat(charts.map((c) => c.title)).join(' '));
       return l;
     });

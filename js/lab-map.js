@@ -62,7 +62,7 @@
     const fmt = (key, v) => U.fmtNumber(v, (DB.metrics[key] || {}).decimals);
     const unitOf = (key) => ctx.tUnit((DB.metrics[key] || {}).unit || '');
     const labelOf = (key) => ctx.metricFullLabel(DB.metrics[key]);
-    const chips = (l) => [l.raw.cpu, l.raw.gpu].filter(Boolean).join(' · ');
+    const chips = (l) => [...new Set([l.raw.cpu, l.raw.gpu])].filter(Boolean).join(' · ');
     const href = (l) => '#/may/' + encodeURIComponent(l.id);
 
     if (!presets.length) { el.innerHTML = ''; return; }
