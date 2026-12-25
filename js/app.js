@@ -1707,12 +1707,16 @@
     const r = l.raw;
     document.title = fullName(l) + ' – ' + t('detailTitleSuffix') + ' | ' + LAB.CONFIG.siteName;
 
-    const sub = [l.brand, l.dateLabel ? t('testDatePrefix', { d: l.dateLabel }) : '', l.variant, l.measured ? '' : t('refLong')].filter(Boolean).join(' · ');
-    const info = [
-      l.model ? esc(t('modelLabel')) + ' <b>' + esc(l.model) + '</b>' : '',
-      l.tester ? esc(t('testerLabel')) + ' <b>' + esc(l.tester) + '</b>' : '',
-      l.dateLabel ? esc(t('dateLabel')) + ' <b>' + esc(l.dateLabel) + '</b>' : '',
-    ].filter(Boolean);
+    const eyebrow = [l.dateLabel ? t('testDatePrefix', { d: l.dateLabel }) : '', t('testsCount', { n: l.testCount }), l.measured ? '' : t('refLong')].filter(Boolean).join(' · ');
+    // Thông tin chính cạnh ảnh, phần còn lại nằm ở tab Cấu hình
+    const fact = (label, val) => (val ? '<div><dt>' + esc(label.replace(/[:：]\s*$/, '')) + '</dt><dd>' + esc(val) + '</dd></div>' : '');
+    const facts =
+      fact('CPU', r.cpu) +
+      fact('GPU', r.gpu === r.cpu ? '' : r.gpu) +
+      fact('RAM', r.ram) +
+      fact(tSpec(DB.metrics.battery_wh), r.battery_wh ? r.battery_wh + ' Wh' : '') +
+      fact(t('modelLabel'), l.model) +
+      fact(t('testerLabel'), l.tester);
 
     // Cấu hình máy test
     const specs = LAB.SPECS.map((m) => {
@@ -1874,6 +1878,7 @@
           .map((x) => x.l);
       }
     }
+    const rival = LAB.duel.rival(l, otherLaptops);
     const peerIds = new Set(peerList.map((x) => x.id));
     const restList = otherLaptops.filter((x) => !peerIds.has(x.id)).sort((a, b) => fullName(a).localeCompare(fullName(b), 'vi'));
     const quickCompareHtml = otherLaptops.length
@@ -1891,19 +1896,20 @@
 
     app.innerHTML =
       '<a class="back" href="' + homeHash() + '">' + esc(t('backAll')) + '</a>' +
-      '<section class="detail-hero">' +
-      thumb(l, 'detail-thumb') +
+      '<section class="detail-hero' + (l.image ? '' : ' no-pic') + '">' +
       '<div class="detail-head">' +
-      (sub ? '<div class="eyebrow">' + esc(sub) + '</div>' : '') +
+      '<div class="detail-kicker">' + esc(eyebrow) + '</div>' +
       '<h1>' + esc(fullName(l)) + '</h1>' +
-      (info.length ? '<div class="detail-info">' + info.join('<span class="dot">•</span>') + '</div>' : '') +
+      (facts ? '<dl class="detail-facts">' + facts + '</dl>' : '') +
       '<div class="actions">' +
+      (rival ? '<a class="btn btn-primary" href="' + compareHash([l.id, rival.id]) + '">' + esc(t('duelWith', { m: dispName(rival) })) + '</a>' : '') +
       (l.review ? '<a class="btn" href="' + esc(l.review) + '" target="_blank" rel="noopener">' + esc(t('reviewBtn')) + '</a>' : '') +
       cmpButton(l.id, 'btn cmp-btn') +
       quickCompareHtml +
       '<button class="btn" type="button" id="copyLink">' + esc(t('copyLink')) + '</button>' +
       '</div>' +
       '</div>' +
+      thumb(l, 'detail-thumb') +
       '</section>' +
       kpiHtml +
       tabsNav +

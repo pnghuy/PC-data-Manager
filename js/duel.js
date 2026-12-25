@@ -1,6 +1,7 @@
 /*
  * Đấu tay đôi: phần đầu trang So sánh khi chọn đúng 2 máy.
  * - LAB.duel.build(a, b): các bài test cả hai máy đều có điểm và tỉ số
+ * - LAB.duel.rival(l, others): máy có điểm sát nhất, dùng cho nút "Đấu với…" ở trang máy
  * - LAB.duel.html(a, b, duel, ctx): khung đối đầu và các thanh đối xứng
  * Mỗi bài test tính một lần theo điểm chính (Cinebench, Geekbench lấy Đa nhân).
  * Chênh dưới 1% coi là hoà vì nằm trong sai số giữa các lần chạy.
@@ -50,6 +51,20 @@
     rows.sort((p, q) => p.ref - q.ref || cat(p) - cat(q) || p.ch.title.localeCompare(q.ch.title, 'vi'));
     const own = rows.filter((r) => !r.ref);
     return { rows, n: own.length, winA: own.filter((r) => r.win === 1).length, winB: own.filter((r) => r.win === 2).length };
+  }
+
+  /*
+   * Đối thủ gợi ý cho trang máy: máy có điểm sát nhất, tính trung bình độ lệch trên mọi bài Tinh tế đo chung.
+   * Ưu tiên máy có từ 2 bài chung trở lên, để một bài trùng điểm không ghép nhầm hai dòng máy khác hẳn nhau.
+   */
+  function rival(l, others) {
+    const list = others.map((x) => {
+      const own = build(l, x).rows.filter((r) => !r.ref && r.a > 0 && r.b > 0);
+      return { x, n: own.length, gap: own.reduce((sum, r) => sum + Math.abs(Math.log(r.a / r.b)), 0) / (own.length || 1) };
+    }).filter((p) => p.n);
+    const enough = list.filter((p) => p.n >= 2);
+    const best = (enough.length ? enough : list).sort((p, q) => p.gap - q.gap || q.n - p.n)[0];
+    return best ? best.x : null;
   }
 
   // Tên bài kèm cột điểm và đơn vị, dùng chung cho trang và ảnh PNG
@@ -108,5 +123,5 @@
     );
   }
 
-  LAB.duel = { build, html, rowLabel };
+  LAB.duel = { build, rival, html, rowLabel };
 })();

@@ -441,17 +441,20 @@ img ~ .pic-note { display: block; }
 
 /* ---------- Trang máy ---------- */
 .detail-hero {
-  display: flex; gap: 32px; align-items: flex-start;
-  padding: 8px 0 24px; border-bottom: 2px solid var(--line-strong);
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); gap: 40px; align-items: center;
+  padding: 10px 0 30px; border-bottom: 2px solid var(--line-strong);
 }
-.detail-thumb { width: 300px; aspect-ratio: 4 / 3; order: 2; margin-left: auto; }
-.detail-head { flex: 1; min-width: 0; }
-.eyebrow { color: var(--accent); font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: 0.1em; }
-.detail-head h1 { font-size: clamp(28px, 4.2vw, 44px); line-height: 1.08; margin: 8px 0 12px; letter-spacing: -0.025em; }
-.detail-info { color: var(--muted); font-size: 14px; }
-.detail-info b { color: var(--text); font-weight: 600; }
-.detail-info .dot { margin: 0 8px; color: var(--faint); }
-.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+.detail-hero.no-pic { grid-template-columns: minmax(0, 1fr); }
+.detail-thumb { aspect-ratio: 16 / 10; border: 0; }
+.detail-head { min-width: 0; }
+.detail-kicker { font-size: 14px; color: var(--muted); }
+.detail-head h1 { font-size: clamp(30px, 3.7vw, 50px); font-weight: 600; line-height: 1.1; margin: 6px 0 20px; letter-spacing: -0.035em; text-wrap: balance; }
+.detail-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 24px; margin: 0; border-top: 1px solid var(--line); }
+.detail-facts > div { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.detail-facts dt { font-size: 12.5px; color: var(--muted); }
+.detail-facts dd { margin: 0; font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
+.no-pic .detail-facts { max-width: 640px; }
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
 .cmp-quick {
   font: inherit; font-size: 13.5px; font-weight: 500; color: var(--text);
   background: var(--bg); border: 1px solid var(--line-strong); border-radius: 0;
@@ -746,8 +749,9 @@ body.has-tray { padding-bottom: 72px; }
   .lb-val { grid-column: 3; grid-row: 1; }
   .lb-act { grid-column: 3; grid-row: 2; }
   .lb-rank { grid-row: 1; }
-  .detail-hero { flex-direction: column; gap: 14px; }
-  .detail-thumb { width: 100%; aspect-ratio: 16 / 9; order: 0; }
+  .detail-hero { grid-template-columns: minmax(0, 1fr); gap: 16px; padding-top: 4px; }
+  .detail-thumb { order: -1; }
+  .detail-head h1 { margin-bottom: 14px; }
   .kpi-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .kpi-card, .kpi-card + .kpi-card { padding: 14px 12px 12px 0; border-left: 0; }
   .kpi-card:nth-child(even) { padding-left: 12px; border-left: 1px solid var(--line); }
